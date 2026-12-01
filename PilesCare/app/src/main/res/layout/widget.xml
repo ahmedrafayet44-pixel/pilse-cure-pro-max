@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wgRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="পাইলস কেয়ার"
+        android:textColor="#0D9F7F"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/wgWater"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="💧 0 / 8"
+        android:textColor="#11151C"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/wgNext"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⏰ —"
+        android:textColor="#444B57"
+        android:textSize="14sp" />
+</LinearLayout>
