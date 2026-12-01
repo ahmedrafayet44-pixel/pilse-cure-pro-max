@@ -238,6 +238,8 @@ nav button.on{background:transparent;color:#fff}
 :root:not([data-theme="light"]) .hh .ring svg circle:last-child{stroke:#B9A7FF}
 :root:not([data-theme="light"]) .card.scoreCard{background:linear-gradient(135deg,#4B3F9E 0%,#6D28A8 60%,#7A1FA2 100%)}
 }
+/* ===== v25: Settings card-title icon badges (visual only) ===== */
+.sic{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:19px;font-style:normal;background:color-mix(in srgb,var(--pri) 12%,transparent);vertical-align:middle;margin-right:9px}
 </style>
 </head>
 <body>
@@ -532,9 +534,9 @@ function setLang(l){if(S.lang===l)return;S.lang=l;save();applyTheme();syncRem();
 function setNight(){S.night=!S.night;save();applyTheme();render();toast(T(S.night?'nightOn':'nightOff'))}
 function setPage(){
  var h='<button class="ch back" onclick="go(\'home\')">‹ '+T('tab_home')+'</button><h1>'+T('settings')+'</h1><p class="s" style="margin:0 0 24px">'+T('settingsSub')+'</p>';
- h+='<div class="card"><h2>🌐 '+T('language')+'</h2><div class="chips" style="margin:0"><button class="ch'+(S.lang!=='en'?' on':'')+'" onclick="setLang(\'bn\')">বাংলা</button><button class="ch'+(S.lang==='en'?' on':'')+'" onclick="setLang(\'en\')">English</button></div></div>';
+ h+='<div class="card"><h2><i class="sic">🌐</i>'+T('language')+'</h2><div class="chips" style="margin:0"><button class="ch'+(S.lang!=='en'?' on':'')+'" onclick="setLang(\'bn\')">বাংলা</button><button class="ch'+(S.lang==='en'?' on':'')+'" onclick="setLang(\'en\')">English</button></div></div>';
  h+='<div class="card"><div class="rh" style="--c:#5B6ABF"><em>🌙</em><div><b>'+T('nightMode')+'</b><span class="s">'+T('nightSub')+'</span></div><button class="sw'+(S.night?' on':'')+'" style="--c:#5B6ABF" aria-label="'+T('nightMode')+'" onclick="setNight()"></button></div></div>';
- h+='<div class="card"><h2>🎨 '+T('appColour')+'</h2><p class="s" style="margin:0 0 12px">'+T('colourSub')+'</p><div class="swatches">'+THEMES.map(function(t){return '<button class="swatch'+(S.theme.bg===t.bg?' on':'')+'" style="background:'+t.bg+';box-shadow:inset 0 0 0 6px '+t.pri+'" aria-label="'+(S.lang==='en'?t.en:t.bn)+'" onclick="setTheme(\''+t.bg+'\',\''+t.pri+'\')"></button>'}).join('')+'</div><p class="s" style="margin:12px 0 0">'+themeName()+'</p></div>';
+ h+='<div class="card"><h2><i class="sic">🎨</i>'+T('appColour')+'</h2><p class="s" style="margin:0 0 12px">'+T('colourSub')+'</p><div class="swatches">'+THEMES.map(function(t){return '<button class="swatch'+(S.theme.bg===t.bg?' on':'')+'" style="background:'+t.bg+';box-shadow:inset 0 0 0 6px '+t.pri+'" aria-label="'+(S.lang==='en'?t.en:t.bn)+'" onclick="setTheme(\''+t.bg+'\',\''+t.pri+'\')"></button>'}).join('')+'</div><p class="s" style="margin:12px 0 0">'+themeName()+'</p></div>';
  h+=profileCard();h+=shareCard();h+=alarmCard();h+=pinCard();h+=bakCard();
  h+='<div class="card"><div class="rh" style="--c:#5B6ABF;cursor:pointer" onclick="go(\'rep\')"><em>📊</em><div><b>'+T('report')+'</b></div><span class="s" style="font-size:22px">›</span></div><div class="rh" style="--c:#F29A12;cursor:pointer;margin-top:14px" onclick="go(\'rem\')"><em>🔔</em><div><b>'+T('reminders')+'</b></div><span class="s" style="font-size:22px">›</span></div><div class="rh" style="--c:#0D9F7F;cursor:pointer;margin-top:14px" onclick="go(\'about\')"><em>ℹ️</em><div><b>'+T('aboutT')+'</b></div><span class="s" style="font-size:22px">›</span></div></div>';
  return h}
@@ -802,8 +804,8 @@ function pinKey(k){
  }
 }
 function bakCard(){
- return '<div class="card"><h2>💾 '+T('bakT')+'</h2><p class="s" style="margin:0 0 12px">'+T('bakSub')+'</p>'+
- '<div class="row"><button class="btn alt" style="flex:1" onclick="bakCopy()">'+T('bakCopy')+'</button><button class="btn alt" style="flex:1" onclick="bakShare()">'+T('bakShare')+'</button></div>'+
+ return '<div class="card"><h2><i class="sic">💾</i>'+T('bakT')+'</h2><p class="s" style="margin:0 0 12px">'+T('bakSub')+'</p>'+
+ '<div class="row"><button class="btn alt" style="flex:1" onclick="bakCopy()">📋 '+T('bakCopy')+'</button><button class="btn alt" style="flex:1" onclick="bakShare()">📤 '+T('bakShare')+'</button></div>'+
  '<div class="row" style="margin-top:10px"><button class="btn alt" style="flex:1" onclick="bakFileSave()">'+T('bakFile')+'</button><button class="btn alt" style="flex:1" onclick="bakFileLoad()">'+T('bakRestore')+'</button></div>'+
  '<textarea id="bakTxt" rows="4" placeholder="'+T('bakPh')+'" style="margin-top:12px"></textarea>'+
  '<button class="btn" onclick="bakImport()">'+T('bakImportBtn')+'</button></div>';
@@ -912,7 +914,7 @@ var syncTimer=null;
 function autoSync(){if(!sbReady()||!S.doctorCode)return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(true)},5000)}
 function profileCard(){
  patientCode();var p=S.profile||{};
- var h='<div class="card"><h2>👤 '+T('profT')+'</h2><p class="s" style="margin:0 0 12px">'+T('profSub')+'</p>';
+ var h='<div class="card"><h2><i class="sic">👤</i>'+T('profT')+'</h2><p class="s" style="margin:0 0 12px">'+T('profSub')+'</p>';
  h+='<input id="pfName" placeholder="'+T('namePh')+'" value="'+esc(p.name||'')+'">';
  h+='<div class="dg"><label>'+T('ageL')+'<input type="number" id="pfAge" min="0" max="120" value="'+esc(p.age||'')+'" placeholder="30"></label><label>'+T('phoneL')+'<input type="tel" id="pfPhone" value="'+esc(p.phone||'')+'" placeholder="01XXXXXXXXX"></label></div>';
  h+='<button class="btn" onclick="saveProfile()">'+T('save')+'</button>';
@@ -922,7 +924,7 @@ function saveProfile(){if(!S.profile)S.profile={};S.profile.name=$('pfName').val
 function copyCode(){var c=patientCode(),done=false;if(window.Native&&Native.copyText){try{Native.copyText(c);done=true}catch(e){}}if(!done&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(c)}catch(e){}}toast(T('copied'))}
 function shareCard(){
  var sb=S.supabase||{url:'',key:''};
- var h='<div class="card"><h2>🩺 '+T('shareT')+'</h2><p class="s" style="margin:0 0 12px">'+T('shareSub')+'</p>';
+ var h='<div class="card"><h2><i class="sic">🩺</i>'+T('shareT')+'</h2><p class="s" style="margin:0 0 12px">'+T('shareSub')+'</p>';
  h+='<input id="sbUrl" placeholder="Supabase Project URL (https://xxxx.supabase.co)" value="'+esc(sb.url||'')+'">';
  h+='<input id="sbKey" placeholder="Supabase anon key" value="'+esc(sb.key||'')+'">';
  h+='<div class="row"><button class="btn alt" style="flex:1" onclick="saveSb()">'+T('sbSave')+'</button><button class="btn alt" style="flex:1" onclick="testSb()">'+T('testBtn')+'</button></div>';
@@ -933,7 +935,8 @@ function shareCard(){
  else h+='<button class="btn" onclick="linkDoctor()">'+T('linkBtn')+'</button>';
  h+='<b class="lab" style="margin-top:16px">'+T('shareWhat')+'</b>';
  var items=[['pain','shPain'],['med','shMed'],['water','shWater'],['sleep','shSleep'],['stool','shStool'],['weight','shWeight'],['food','shFood'],['sitz','shSitz']];
- h+=items.map(function(it){var on=!!S.share[it[0]];return '<div class="rh" style="--c:var(--pri);padding:8px 0"><div><b>'+T(it[1])+'</b></div><button class="sw'+(on?' on':'')+'" style="--c:var(--pri)" aria-label="'+T(it[1])+'" onclick="togShare(\''+it[0]+'\')"></button></div>'}).join('');
+ var shIc={pain:'🔴',med:'💊',water:'💧',sleep:'🌙',stool:'🚽',weight:'⚖️',food:'🥗',sitz:'🛁'};
+ h+=items.map(function(it){var on=!!S.share[it[0]];return '<div class="rh" style="--c:var(--pri);padding:8px 0"><div><b>'+(shIc[it[0]]?shIc[it[0]]+' ':'')+T(it[1])+'</b></div><button class="sw'+(on?' on':'')+'" style="--c:var(--pri)" aria-label="'+T(it[1])+'" onclick="togShare(\''+it[0]+'\')"></button></div>'}).join('');
  h+='<button class="btn" style="margin-top:16px" onclick="syncNow(false)">'+T('syncNow')+'</button>';
  h+='<p class="s" style="margin:8px 0 0">'+(S.lastSync?T('lastSync',{t:new Date(S.lastSync).toLocaleString(LOC())}):T('neverSynced'))+'</p>';
  if(S.lastSyncMsg)h+='<p class="s" style="margin:4px 0 0;color:var(--pain)">'+T('lastSyncErr',{e:esc(S.lastSyncMsg)})+'</p>';
@@ -1173,10 +1176,10 @@ render=function(anim){
   ins+='<div class="card"><div class="rh"><em>💡</em><div><b>'+XT('tipRemT')+'</b><span class="s">'+XT('tipRemSub')+'</span></div><button class="sw'+(X.tipRem.on?' on':'')+'" onclick="v11TipRem()"></button></div>'+(X.tipRem.on?'<label class="s" style="display:block;margin-top:10px">'+T('timeLbl')+'<input type="time" value="'+X.tipRem.time+'" onchange="v11TipTime(this.value)"></label>':'')+'</div>';
   if(S.med.length){ins+='<div class="card"><h2>💊 '+XT('adhT')+'</h2><p class="s">'+XT('adhSub')+'</p>'+S.med.map(function(m){var st2=(S.medLog[TODAY]||{})[m.name];return '<div style="margin:10px 0"><b>'+esc(m.name)+'</b> <span class="tag">'+fmt(m.time)+'</span><div class="chips" style="margin:6px 0 0"><button class="ch'+(st2==='taken'?' on':'')+'" onclick="v11MarkMed(\''+esc(m.name).replace(/'/g,"\\'")+'\',\'taken\')">'+XT('taken')+'</button><button class="ch'+(st2==='later'?' on':'')+'" onclick="v11MarkMed(\''+esc(m.name).replace(/'/g,"\\'")+'\',\'later\')">'+XT('later')+'</button><button class="ch'+(st2==='skipped'?' on':'')+'" onclick="v11MarkMed(\''+esc(m.name).replace(/'/g,"\\'")+'\',\'skipped\')">'+XT('skipped')+'</button></div></div>'}).join('')+'<p class="s" style="margin:8px 0 0">'+(adherence(30)===null?XT('trgNone'):XT('adhPct',{n:bn(adherence(30))}))+'</p></div>'}
   app.insertAdjacentHTML('beforeend',ins)}
- if(tab==='set'){ins='<div class="card"><h2>🔊 '+XT('alarmSoundT')+'</h2><div class="chips" style="margin:0">'+[[4,'asAlarm'],[2,'asRing'],[5,'asNotif']].map(function(o){return '<button class="ch'+(X.alarmSound===o[0]?' on':'')+'" onclick="v11Sound('+o[0]+')">'+XT(o[1])+'</button>'}).join('')+'</div><p class="s" style="margin:10px 0 0">'+XT('alarmSoundNote')+'</p></div>';
+ if(tab==='set'){ins='<div class="card"><h2><i class="sic">🔊</i>'+XT('alarmSoundT')+'</h2><div class="chips" style="margin:0">'+[[4,'asAlarm'],[2,'asRing'],[5,'asNotif']].map(function(o){return '<button class="ch'+(X.alarmSound===o[0]?' on':'')+'" onclick="v11Sound('+o[0]+')">'+XT(o[1])+'</button>'}).join('')+'</div><p class="s" style="margin:10px 0 0">'+XT('alarmSoundNote')+'</p></div>';
   ins+='<div class="card"><div class="rh"><em>🌙</em><div><b>'+XT('ramT')+'</b><span class="s">'+XT('ramSub')+'</span></div><button class="sw'+(X.ramadan?' on':'')+'" onclick="v11Ram()"></button></div>'+(X.ramadan?'<div class="rh" style="padding:10px 0"><div><b>'+XT('sehri')+' / '+XT('iftar')+' '+T('reminders')+'</b></div><button class="sw'+(X.ramRem.on?' on':'')+'" onclick="v11RamRem()"></button></div><div class="dg"><label>'+XT('sehri')+'<input type="time" value="'+X.ramRem.sehri+'" onchange="v11RamTime(\'sehri\',this.value)"></label><label>'+XT('iftar')+'<input type="time" value="'+X.ramRem.iftar+'" onchange="v11RamTime(\'iftar\',this.value)"></label></div>':'')+'</div>';
   ins+='<div class="card"><div class="rh"><em>🏥</em><div><b>'+XT('postopT')+'</b><span class="s">'+XT('postopSub')+'</span></div><button class="sw'+(S.postop.on?' on':'')+'" onclick="v11Postop()"></button></div>'+(S.postop.on?'<label class="s" style="display:block;margin-top:10px">'+XT('postopStart')+'<input type="date" value="'+esc(S.postop.start||'')+'" onchange="v11PostopDate(this.value)"></label>':'')+'</div>';
-  ins+='<div class="card"><h2>🚨 '+XT('emgT')+'</h2><input id="veN" placeholder="'+XT('emgNamePh')+'" value="'+esc(S.emg?S.emg.name||'':'')+'"><input id="veP" type="tel" placeholder="'+T('phoneL')+'" value="'+esc(S.emg?S.emg.phone||'':'')+'"><button class="btn" onclick="v11SaveEmg()">'+T('save')+'</button></div>';
+  ins+='<div class="card"><h2><i class="sic">🚨</i>'+XT('emgT')+'</h2><input id="veN" placeholder="'+XT('emgNamePh')+'" value="'+esc(S.emg?S.emg.name||'':'')+'"><input id="veP" type="tel" placeholder="'+T('phoneL')+'" value="'+esc(S.emg?S.emg.phone||'':'')+'"><button class="btn" onclick="v11SaveEmg()">'+T('save')+'</button></div>';
   ins+='<div class="card"><div class="rh"><div><b>'+XT('shAnswers')+'</b></div><button class="sw'+(S.share.answers?' on':'')+'" onclick="togShare(\'answers\')"></button></div><p class="s" style="margin:8px 0 0">'+syncTickHtml()+'</p></div>';
   app.insertAdjacentHTML('beforeend',ins)}
  if(tab==='rep'){var sc7=healthScore(7),sc30=healthScore(30),st=streak(),bd=badges();
@@ -1213,7 +1216,7 @@ render=function(anim){
   var hr=new Date().getHours();
   var g=hr<12?T('g_morning'):hr<17?T('g_noon'):hr<20?T('g_evening'):T('g_night');
   var dateStr=new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  var ring='<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><b>'+(has?bn(val):'—')+'</b><span>'+T('v12score')+'</span></div>';
+  var ring='<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg></div>';
   var h='<div class="hh"><div class="row"><div style="flex:1"><p class="g">'+g+'</p><p class="d">'+dateStr+'</p></div>'+ring+'</div><p class="sub">'+T('v12sub')+'</p></div>';
   app.insertAdjacentHTML('afterbegin',h);
  }catch(e){}
