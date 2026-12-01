@@ -16,8 +16,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.2
+      - name: Decode signing keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/shared.keystore
       - name: Build patient APK
         working-directory: PilesCare
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/shared.keystore
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -35,8 +42,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.2
+      - name: Decode signing keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ runner.temp }}/shared.keystore
       - name: Build doctor APK
         working-directory: PilesCareDoctor
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/shared.keystore
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
