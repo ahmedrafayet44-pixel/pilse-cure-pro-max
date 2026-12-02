@@ -248,14 +248,11 @@ nav button.on{background:transparent;color:#fff}
 <main id="app"></main>
 <header id="hb"><span></span></header>
 <button id="gear" aria-label="Settings" onclick="go('set')">⚙️</button>
-<button id="msgBtn" aria-label="Notifications" onclick="go('notif')">✉️<span id="msgBadge"></span></button>
 <nav><div class="bar"><div class="btns"><i class="ind" id="ind"></i><span id="nav" style="display:contents"></span></div></div></nav>
 <div id="toast"></div>
 <div id="sheet"></div>
 <div id="lock"></div>
 <script src="foods.js"></script>
-<script src="qrcode.js"></script>
-<script src="jsQR.js"></script>
 <script>
 window.FOODS=window.FOODS||[];
 var GOAL=8,tab='home',S={water:{},pain:[],food:[],sitz:[]},pop=-1,fresh=false,TABS=['home','water','pain','food','sitz','sleep','hist'];
@@ -267,8 +264,10 @@ if(!S.sleep)S.sleep=[];if(S.sleepStart===undefined)S.sleepStart=null;if(!S.med)S
 if(!S.lang)S.lang='bn';if(S.night===undefined)S.night=false;
 if(!S.stool)S.stool=[];if(!S.weight)S.weight={h:0,list:[]};if(!S.appt)S.appt=[];if(!S.routine)S.routine={};if(S.pin===undefined)S.pin=null;
 if(!S.profile)S.profile=null;if(!S.supabase)S.supabase={url:'',key:''};if(S.doctorCode===undefined)S.doctorCode='';if(!S.share)S.share={pain:true,med:true,water:true,sleep:true,stool:true,weight:true};if(S.doctorNote===undefined)S.doctorNote=null;if(S.lastSync===undefined)S.lastSync=0;if(S.lastSyncMsg===undefined)S.lastSyncMsg='';if(S.lastNoteTs===undefined)S.lastNoteTs=null;if(!S.notifs)S.notifs=[];if(S.share&&S.share.food===undefined)S.share.food=true;if(S.share&&S.share.sitz===undefined)S.share.sitz=true;
+/* v28: doctor connection removed — wipe legacy doctor-link data saved by older versions */
+try{S.doctorCode='';S.supabase={url:'',key:''};S.doctorNote=null;S.notifs=[];S.docQuestions=null;S.docAnswers=null;S.lastSync=0;S.lastSyncMsg='';localStorage.setItem('pilesCare',JSON.stringify(S))}catch(e){}
 function patientCode(){if(!S.profile)S.profile={name:'',age:'',phone:''};if(!S.profile.code){var cs='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='PC-';for(var i=0;i<6;i++)c+=cs.charAt(Math.floor(Math.random()*cs.length));S.profile.code=c;try{localStorage.setItem('pilesCare',JSON.stringify(S))}catch(e){}}return S.profile.code}
-function save(){try{localStorage.setItem('pilesCare',JSON.stringify(S))}catch(e){}try{syncWidget()}catch(e){}try{autoSync()}catch(e){}}
+function save(){try{localStorage.setItem('pilesCare',JSON.stringify(S))}catch(e){}try{syncWidget()}catch(e){}}
 function dk(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function LOC(){return S.lang==='en'?'en-US':'bn-BD'}
 function bn(n){return Number(n).toLocaleString(LOC())}
@@ -307,7 +306,7 @@ emT:'জরুরি পরামর্শ',emSub:'হঠাৎ সমস্য�
 faT:'খাবারের পরামর্শ',faGood:'যা খাবেন — আঁশযুক্ত খাবার',faGoodSub:'আঁশ মল নরম রাখে। অ্যাপের খাবারের তথ্য থেকে আঁশ বেশি এমনগুলো:',faBad:'যা এড়িয়ে চলুন',faFiberT:'আঁশ {n} গ্রাম',fb1:'অতিরিক্ত ঝাল ও মসলাদার খাবার',fb2:'ভাজাপোড়া ও ফাস্টফুড',fb3:'অতিরিক্ত লাল মাংস (গরু/খাসি)',fb4:'ময়দার খাবার বেশি (সাদা রুটি, বিস্কুট)',fb5:'অ্যালকোহল ও অতিরিক্ত চা-কফি',fb6:'কোষ্ঠকাঠিন্য বাড়ায় এমন খাবার বেশি পরিমাণে',faNote:'সবার শরীর এক নয় — কোন খাবারে আপনার সমস্যা বাড়ে, খাবারের ডায়েরি দেখে নিজে বুঝে নিন।',
 pinT:'PIN লক',pinSub:'৪ সংখ্যার PIN দিয়ে অ্যাপ লক করুন — অন্য কেউ খুলতে পারবে না।',pinCurPh:'বর্তমান PIN',pinNewPh:'নতুন PIN (৪ সংখ্যা)',pinSave:'PIN সেভ করুন',pinOffBtn:'লক বন্ধ করুন',pinEnter:'PIN দিন',pinWrong:'ভুল PIN — আবার চেষ্টা করুন',pinSaved:'PIN সেভ হয়েছে 🔒',pinOffDone:'PIN লক বন্ধ হয়েছে',pinNeed:'আগে সঠিক বর্তমান PIN দিন',pinLen:'PIN ঠিক ৪ সংখ্যার হতে হবে',pinStatusOn:'লক চালু আছে',pinStatusOff:'লক বন্ধ আছে',pinNote:'এটি শুধু অ্যাপ-স্তরের লক, ফোনের ডাটা এনক্রিপশন নয়। PIN ভুলে গেলে অ্যাপের ডাটা মুছে আবার শুরু করতে হবে।',
 bakT:'ডাটা ব্যাকআপ',bakSub:'সব রেকর্ড JSON হিসেবে কপি/শেয়ার করুন। নতুন ফোনে ইমপোর্ট করে ফিরিয়ে আনুন।',bakCopy:'কপি করুন',bakShare:'শেয়ার করুন',bakImportBtn:'ইমপোর্ট করুন',bakPh:'ব্যাকআপ JSON এখানে বসান…',bakCopied:'ব্যাকআপ কপি হয়েছে 📋',bakDone:'ডাটা ফিরিয়ে আনা হয়েছে ✓',bakBad:'JSON ঠিকমতো পড়া যায়নি — আবার চেষ্টা করুন',bakEmpty:'আগে বাক্সে JSON বসান',bakFile:'💾 Drive / ফাইলে ব্যাকআপ',bakRestore:'📂 ফাইল থেকে রিস্টোর',bakSaved:'ব্যাকআপ সেভ হয়েছে ✓',bakSaveFail:'ব্যাকআপ সেভ হয়নি — আবার চেষ্টা করুন',bakLoadFail:'ফাইল পড়া যায়নি — আবার চেষ্টা করুন',bakNoFile:'ফাইল থেকে রিস্টোর এই সংস্করণে নেই — নিচের বাক্সে পেস্ট করে ইমপোর্ট করুন',
-tileStool:'মলত্যাগের ডায়েরি',tileWeight:'ওজন ও BMI',tileEx:'কেগেল ব্যায়াম',tileEm:'জরুরি পরামর্শ',tileFa:'খাবারের পরামর্শ',tileRep:'রিপোর্ট',profT:'রোগীর প্রোফাইল',profSub:'আপনার তথ্য — ডাক্তারের সাথে শেয়ার করার জন্য।',namePh:'আপনার নাম',ageL:'বয়স',phoneL:'ফোন নম্বর',yourCode:'আপনার রোগী কোড',codeHint:'এই কোডটি আপনার ডাক্তারকে দিন — তিনি আপনার রিপোর্ট দেখতে পারবেন।',copyBtn:'কপি করুন',copied:'কপি হয়েছে 📋',profSaved:'সেভ হয়েছে ✓',shareT:'ডাক্তারের সাথে শেয়ার',shareSub:'Supabase সেটআপ করে ডাক্তারের কোড দিয়ে যুক্ত হোন — আপনার বেছে দেওয়া রেকর্ড ডাক্তার দেখতে পারবেন।',sbSave:'সেটআপ সেভ করুন',docCodeL:'ডাক্তারের কোড',docCodePh:'যেমন: DC-XXXXXX',linkBtn:'যুক্ত হোন',linkedTo:'যুক্ত আছেন: {c}',disconnect:'সংযোগ বিচ্ছিন্ন',shareWhat:'যা যা শেয়ার হবে',shPain:'ব্যথার রেকর্ড',shMed:'ওষুধের তালিকা',shWater:'পানির হিসাব',shSleep:'ঘুমের রেকর্ড',shStool:'মলত্যাগের ডায়েরি',shWeight:'ওজন',syncNow:'এখনই সিঙ্ক করুন',lastSync:'শেষ সিঙ্ক: {t}',neverSynced:'এখনো সিঙ্ক হয়নি',syncOk:'সিঙ্ক সম্পন্ন ✓',syncFail:'সিঙ্ক হয়নি — ইন্টারনেট ও সেটআপ চেক করুন',syncNeedSetup:'আগে Supabase URL ও anon key দিন',syncNeedDoc:'আগে ডাক্তারের কোড দিয়ে যুক্ত হোন',linkedOk:'ডাক্তারের সাথে যুক্ত হয়েছেন ✓',disconnDone:'সংযোগ বিচ্ছিন্ন হয়েছে',docMsgT:'ডাক্তারের বার্তা',docNextAppt:'পরের অ্যাপয়েন্টমেন্ট: {t}',testBtn:'সংযোগ পরীক্ষা করুন',testIng:'পরীক্ষা হচ্ছে…',testOk:'সংযোগ ঠিক আছে ✓',testFailD:'সংযোগ হয়নি — {e}',testNeed:'আগে URL ও key ঠিকমতো দিন',syncFailD:'সিঙ্ক হয়নি — {e}',lastSyncErr:'শেষ সিঙ্ক চেষ্টা ব্যর্থ: {e}',shFood:'খাবারের রেকর্ড',shSitz:'সিটজ বাথ',notifT:'নোটিফিকেশন',notifSub:'ডাক্তারের পাঠানো বার্তা',notifEmpty:'এখনো কোনো নোটিফিকেশন নেই। ডাক্তার বার্তা পাঠালে এখানে দেখা যাবে।',aboutT:'আমাদের সম্পর্কে',aboutAppName:'পাইলস কেয়ার',aboutDesc:'পাইলসের যত্নের জন্য একটি সহজ স্বাস্থ্য ট্র্যাকার — ব্যথা, পানি, খাবার, ঘুম আর ওষুধের হিসাব রাখুন প্রতিদিন।',aboutVerL:'সংস্করণ',aboutMadeBy:'অ্যাপটি তৈরি করেছেন Nur Hasanah',histT:'দিনপঞ্জি',tab_hist:'দিনপঞ্জি',histSub:'শেষ ৭ দিনের সব রেকর্ড — কোন দিন কী খেয়েছেন, কী হয়েছে, এক পেজে।',histToday:'আজ',histEmpty:'কোনো রেকর্ড নেই',histMed:'ওষুধ',histTotal:'মোট'
+tileStool:'মলত্যাগের ডায়েরি',tileWeight:'ওজন ও BMI',tileEx:'কেগেল ব্যায়াম',tileEm:'জরুরি পরামর্শ',tileFa:'খাবারের পরামর্শ',tileRep:'রিপোর্ট',profT:'রোগীর প্রোফাইল',profSub:'আপনার তথ্য।',namePh:'আপনার নাম',ageL:'বয়স',phoneL:'ফোন নম্বর',yourCode:'আপনার রোগী কোড',codeHint:'এই কোডটি আপনার ডাক্তারকে দিন — তিনি আপনার রিপোর্ট দেখতে পারবেন।',copyBtn:'কপি করুন',copied:'কপি হয়েছে 📋',profSaved:'সেভ হয়েছে ✓',shareT:'ডাক্তারের সাথে শেয়ার',shareSub:'Supabase সেটআপ করে ডাক্তারের কোড দিয়ে যুক্ত হোন — আপনার বেছে দেওয়া রেকর্ড ডাক্তার দেখতে পারবেন।',sbSave:'সেটআপ সেভ করুন',docCodeL:'ডাক্তারের কোড',docCodePh:'যেমন: DC-XXXXXX',linkBtn:'যুক্ত হোন',linkedTo:'যুক্ত আছেন: {c}',disconnect:'সংযোগ বিচ্ছিন্ন',shareWhat:'যা যা শেয়ার হবে',shPain:'ব্যথার রেকর্ড',shMed:'ওষুধের তালিকা',shWater:'পানির হিসাব',shSleep:'ঘুমের রেকর্ড',shStool:'মলত্যাগের ডায়েরি',shWeight:'ওজন',syncNow:'এখনই সিঙ্ক করুন',lastSync:'শেষ সিঙ্ক: {t}',neverSynced:'এখনো সিঙ্ক হয়নি',syncOk:'সিঙ্ক সম্পন্ন ✓',syncFail:'সিঙ্ক হয়নি — ইন্টারনেট ও সেটআপ চেক করুন',syncNeedSetup:'আগে Supabase URL ও anon key দিন',syncNeedDoc:'আগে ডাক্তারের কোড দিয়ে যুক্ত হোন',linkedOk:'ডাক্তারের সাথে যুক্ত হয়েছেন ✓',disconnDone:'সংযোগ বিচ্ছিন্ন হয়েছে',docMsgT:'ডাক্তারের বার্তা',docNextAppt:'পরের অ্যাপয়েন্টমেন্ট: {t}',testBtn:'সংযোগ পরীক্ষা করুন',testIng:'পরীক্ষা হচ্ছে…',testOk:'সংযোগ ঠিক আছে ✓',testFailD:'সংযোগ হয়নি — {e}',testNeed:'আগে URL ও key ঠিকমতো দিন',syncFailD:'সিঙ্ক হয়নি — {e}',lastSyncErr:'শেষ সিঙ্ক চেষ্টা ব্যর্থ: {e}',shFood:'খাবারের রেকর্ড',shSitz:'সিটজ বাথ',notifT:'নোটিফিকেশন',notifSub:'অ্যাপের বার্তা',notifEmpty:'এখনো কোনো নোটিফিকেশন নেই।',aboutT:'আমাদের সম্পর্কে',aboutAppName:'পাইলস কেয়ার',aboutDesc:'পাইলসের যত্নের জন্য একটি সহজ স্বাস্থ্য ট্র্যাকার — ব্যথা, পানি, খাবার, ঘুম আর ওষুধের হিসাব রাখুন প্রতিদিন।',aboutVerL:'সংস্করণ',aboutMadeBy:'অ্যাপটি তৈরি করেছেন Nur Hasanah',histT:'দিনপঞ্জি',tab_hist:'দিনপঞ্জি',histSub:'শেষ ৭ দিনের সব রেকর্ড — কোন দিন কী খেয়েছেন, কী হয়েছে, এক পেজে।',histToday:'আজ',histEmpty:'কোনো রেকর্ড নেই',histMed:'ওষুধ',histTotal:'মোট'
 },
 en:{
 appName:'Piles Care',tab_home:'Home',tab_water:'Water',tab_pain:'Pain',tab_food:'Food',tab_sitz:'Sitz Bath',tab_sleep:'Sleep',reminders:'Reminders',report:'Report',settings:'Settings',del:'Delete',close:'Close',hour:'hr',minute:'min',
@@ -339,7 +338,7 @@ emT:'Emergency Tips',emSub:'What to do when things suddenly get worse — genera
 faT:'Food Advice',faGood:'Eat these — fiber-rich foods',faGoodSub:'Fiber keeps stools soft. From the app\u2019s food data, the highest-fiber ones:',faBad:'Avoid these',faFiberT:'Fiber {n} g',fb1:'Very spicy and heavily seasoned food',fb2:'Fried food and fast food',fb3:'Too much red meat (beef/mutton)',fb4:'Too many flour-based foods (white bread, biscuits)',fb5:'Alcohol and too much tea/coffee',fb6:'Large amounts of foods that worsen constipation',faNote:'Every body is different — check your food diary to see which foods trouble you.',
 pinT:'PIN Lock',pinSub:'Lock the app with a 4-digit PIN — nobody else can open it.',pinCurPh:'Current PIN',pinNewPh:'New PIN (4 digits)',pinSave:'Save PIN',pinOffBtn:'Turn lock off',pinEnter:'Enter PIN',pinWrong:'Wrong PIN — try again',pinSaved:'PIN saved 🔒',pinOffDone:'PIN lock turned off',pinNeed:'Enter the correct current PIN first',pinLen:'PIN must be exactly 4 digits',pinStatusOn:'Lock is ON',pinStatusOff:'Lock is OFF',pinNote:'This is an app-level lock only, not device data encryption. If you forget the PIN, app data must be cleared to start over.',
 bakT:'Data Backup',bakSub:'Copy/share all records as JSON. Import it on a new phone to restore.',bakCopy:'Copy',bakShare:'Share',bakImportBtn:'Import',bakPh:'Paste backup JSON here…',bakCopied:'Backup copied 📋',bakDone:'Data restored ✓',bakBad:'Could not read that JSON — try again',bakEmpty:'Paste the JSON in the box first',bakFile:'💾 Backup to Drive / file',bakRestore:'📂 Restore from file',bakSaved:'Backup saved ✓',bakSaveFail:'Backup could not be saved — try again',bakLoadFail:'Could not read that file — try again',bakNoFile:'File restore is not available in this version — paste in the box below instead',
-tileStool:'Bowel diary',tileWeight:'Weight & BMI',tileEx:'Kegel exercise',tileEm:'Emergency tips',tileFa:'Food advice',tileRep:'Report',profT:'Patient Profile',profSub:'Your information — for sharing with your doctor.',namePh:'Your name',ageL:'Age',phoneL:'Phone number',yourCode:'Your patient code',codeHint:'Give this code to your doctor — they will be able to see your reports.',copyBtn:'Copy',copied:'Copied 📋',profSaved:'Saved ✓',shareT:'Share with Doctor',shareSub:'Set up Supabase and link using a doctor code — your doctor will see the records you choose to share.',sbSave:'Save setup',docCodeL:'Doctor code',docCodePh:'e.g. DC-XXXXXX',linkBtn:'Link',linkedTo:'Linked to: {c}',disconnect:'Disconnect',shareWhat:'What will be shared',shPain:'Pain records',shMed:'Medicine list',shWater:'Water intake',shSleep:'Sleep records',shStool:'Bowel diary',shWeight:'Weight',syncNow:'Sync now',lastSync:'Last sync: {t}',neverSynced:'Not synced yet',syncOk:'Sync complete ✓',syncFail:'Sync failed — check internet & setup',syncNeedSetup:'Enter the Supabase URL and anon key first',syncNeedDoc:'Link with a doctor code first',linkedOk:'Linked with your doctor ✓',disconnDone:'Disconnected',docMsgT:'Message from your doctor',docNextAppt:'Next appointment: {t}',testBtn:'Test connection',testIng:'Testing…',testOk:'Connection OK ✓',testFailD:'Connection failed — {e}',testNeed:'Enter a valid URL and key first',syncFailD:'Sync failed — {e}',lastSyncErr:'Last sync attempt failed: {e}',shFood:'Food records',shSitz:'Sitz bath',notifT:'Notifications',notifSub:'Messages sent by your doctor',notifEmpty:'No notifications yet. Messages from your doctor will appear here.',aboutT:'About Us',aboutAppName:'PilesCare',aboutDesc:'A simple health tracker for piles care — keep track of pain, water, food, sleep and medicines every day.',aboutVerL:'Version',aboutMadeBy:'App made by Nur Hasanah',histT:'History',tab_hist:'History',histSub:'Everything from the last 7 days — what you ate and what happened each day, on one page.',histToday:'Today',histEmpty:'No records',histMed:'Medicines',histTotal:'Total'
+tileStool:'Bowel diary',tileWeight:'Weight & BMI',tileEx:'Kegel exercise',tileEm:'Emergency tips',tileFa:'Food advice',tileRep:'Report',profT:'Patient Profile',profSub:'Your information.',namePh:'Your name',ageL:'Age',phoneL:'Phone number',yourCode:'Your patient code',codeHint:'Give this code to your doctor — they will be able to see your reports.',copyBtn:'Copy',copied:'Copied 📋',profSaved:'Saved ✓',shareT:'Share with Doctor',shareSub:'Set up Supabase and link using a doctor code — your doctor will see the records you choose to share.',sbSave:'Save setup',docCodeL:'Doctor code',docCodePh:'e.g. DC-XXXXXX',linkBtn:'Link',linkedTo:'Linked to: {c}',disconnect:'Disconnect',shareWhat:'What will be shared',shPain:'Pain records',shMed:'Medicine list',shWater:'Water intake',shSleep:'Sleep records',shStool:'Bowel diary',shWeight:'Weight',syncNow:'Sync now',lastSync:'Last sync: {t}',neverSynced:'Not synced yet',syncOk:'Sync complete ✓',syncFail:'Sync failed — check internet & setup',syncNeedSetup:'Enter the Supabase URL and anon key first',syncNeedDoc:'Link with a doctor code first',linkedOk:'Linked with your doctor ✓',disconnDone:'Disconnected',docMsgT:'Message from your doctor',docNextAppt:'Next appointment: {t}',testBtn:'Test connection',testIng:'Testing…',testOk:'Connection OK ✓',testFailD:'Connection failed — {e}',testNeed:'Enter a valid URL and key first',syncFailD:'Sync failed — {e}',lastSyncErr:'Last sync attempt failed: {e}',shFood:'Food records',shSitz:'Sitz bath',notifT:'Notifications',notifSub:'App messages',notifEmpty:'No notifications yet.',aboutT:'About Us',aboutAppName:'PilesCare',aboutDesc:'A simple health tracker for piles care — keep track of pain, water, food, sleep and medicines every day.',aboutVerL:'Version',aboutMadeBy:'App made by Nur Hasanah',histT:'History',tab_hist:'History',histSub:'Everything from the last 7 days — what you ate and what happened each day, on one page.',histToday:'Today',histEmpty:'No records',histMed:'Medicines',histTotal:'Total'
 }};
 function T(k,a){var s=(STR[S.lang]&&STR[S.lang][k])||STR.bn[k]||k;if(a)for(var i in a)s=s.split('{'+i+'}').join(a[i]);return s}
 function TN(k){return T('tab_'+k)}
@@ -539,7 +538,7 @@ function setPage(){
  h+='<div class="card"><h2><i class="sic">🌐</i>'+T('language')+'</h2><div class="chips" style="margin:0"><button class="ch'+(S.lang!=='en'?' on':'')+'" onclick="setLang(\'bn\')">বাংলা</button><button class="ch'+(S.lang==='en'?' on':'')+'" onclick="setLang(\'en\')">English</button></div></div>';
  h+='<div class="card"><div class="rh" style="--c:#5B6ABF"><em>🌙</em><div><b>'+T('nightMode')+'</b><span class="s">'+T('nightSub')+'</span></div><button class="sw'+(S.night?' on':'')+'" style="--c:#5B6ABF" aria-label="'+T('nightMode')+'" onclick="setNight()"></button></div></div>';
  h+='<div class="card"><h2><i class="sic">🎨</i>'+T('appColour')+'</h2><p class="s" style="margin:0 0 12px">'+T('colourSub')+'</p><div class="swatches">'+THEMES.map(function(t){return '<button class="swatch'+(S.theme.bg===t.bg?' on':'')+'" style="background:'+t.bg+';box-shadow:inset 0 0 0 6px '+t.pri+'" aria-label="'+(S.lang==='en'?t.en:t.bn)+'" onclick="setTheme(\''+t.bg+'\',\''+t.pri+'\')"></button>'}).join('')+'</div><p class="s" style="margin:12px 0 0">'+themeName()+'</p></div>';
- h+=profileCard();h+=shareCard();h+=alarmCard();h+=pinCard();h+=bakCard();
+ h+=profileCard();h+=alarmCard();h+=pinCard();h+=bakCard();
  h+='<div class="card"><div class="rh" style="--c:#5B6ABF;cursor:pointer" onclick="go(\'rep\')"><em>📊</em><div><b>'+T('report')+'</b></div><span class="s" style="font-size:22px">›</span></div><div class="rh" style="--c:#F29A12;cursor:pointer;margin-top:14px" onclick="go(\'rem\')"><em>🔔</em><div><b>'+T('reminders')+'</b></div><span class="s" style="font-size:22px">›</span></div><div class="rh" style="--c:#0D9F7F;cursor:pointer;margin-top:14px" onclick="go(\'about\')"><em>ℹ️</em><div><b>'+T('aboutT')+'</b></div><span class="s" style="font-size:22px">›</span></div></div>';
  return h}
 function aboutPage(){
@@ -863,68 +862,13 @@ window.__bakFileResult=function(st){toast(st==='saved'?T('bakSaved'):T('bakSaveF
 function persist(){try{localStorage.setItem('pilesCare',JSON.stringify(S))}catch(e){}}
 function sbNormUrl(u){return String(u||'').replace(/\s+/g,'').replace(/\/+$/,'')}
 function sbNormKey(k){return String(k||'').replace(/\s+/g,'')}
-function sbNorm(){if(!S.supabase)S.supabase={url:'',key:''};S.supabase.url=sbNormUrl(S.supabase.url);S.supabase.key=sbNormKey(S.supabase.key);return S.supabase}
-function sbReady(){var sb=sbNorm();return !!(sb.url&&sb.key&&/^https?:\/\//i.test(sb.url))}
-function sbBase(){return sbNorm().url}
-function sbHeaders(){var sb=sbNorm();return {'apikey':sb.key,'Authorization':'Bearer '+sb.key,'Content-Type':'application/json'}}
-function sbErr(r){return r.text().then(function(t){var m='';try{var j=JSON.parse(t);m=j.message||j.error||j.hint||''}catch(e){m=String(t||'')}throw new Error('HTTP '+r.status+(m?': '+String(m).slice(0,120):''))})}
-function sbFailText(e){var m=(e&&e.message)?String(e.message):String(e||'');return m.slice(0,160)}
-function grabSb(){if(!S.supabase)S.supabase={url:'',key:''};var u=$('sbUrl'),k=$('sbKey');if(u)S.supabase.url=sbNormUrl(u.value);if(k)S.supabase.key=sbNormKey(k.value)}
-function testSb(){
- var uEl=$('sbUrl'),kEl=$('sbKey'),out=$('sbTestOut');
- var u=sbNormUrl(uEl?uEl.value:''),k=sbNormKey(kEl?kEl.value:'');
- function say(m){if(out)out.textContent=m;toast(m)}
- if(!u||!k||!/^https?:\/\//i.test(u)){say(T('testNeed'));return}
- say(T('testIng'));
- fetch(u+'/rest/v1/patient_data?select=patient_code&limit=1',{headers:{'apikey':k,'Authorization':'Bearer '+k,'Content-Type':'application/json'}}).then(function(r){
-  if(r.ok){say(T('testOk'));return}
-  return sbErr(r).then(function(){},function(e){say(T('testFailD',{e:sbFailText(e)}))});
- }).catch(function(e){say(T('testFailD',{e:sbFailText(e)}))});
-}
-function saveSb(){grabSb();save();render();toast(T('profSaved'))}
-function linkDoctor(){grabSb();var c=($('docCode').value||'').trim();if(!c){$('docCode').focus();return}S.doctorCode=c;save();render();toast(T('linkedOk'));syncNow(true)}
-function unlinkDoctor(){S.doctorCode='';save();render();toast(T('disconnDone'))}
-function togShare(k){S.share[k]=!S.share[k];save();render()}
-function buildPayload(){var pl={profile:{name:(S.profile&&S.profile.name)||'',age:(S.profile&&S.profile.age)||'',phone:(S.profile&&S.profile.phone)||'',code:patientCode()},sharedAt:new Date().toISOString()};if(S.share.pain)pl.pain=S.pain;if(S.share.med)pl.med=S.med;if(S.share.water)pl.water=S.water;if(S.share.sleep)pl.sleep=S.sleep;if(S.share.stool)pl.stool=S.stool;if(S.share.weight)pl.weight=S.weight;if(S.share.food)pl.food=S.food;if(S.share.sitz)pl.sitz=S.sitz;pl.appt=S.appt;return pl}
-function syncNow(auto){
- if(!sbReady()){if(!auto){toast(T('syncNeedSetup'));S.lastSyncMsg=T('syncNeedSetup');persist();if(tab==='set')render()}return Promise.resolve(false)}
- if(!S.doctorCode){if(!auto){toast(T('syncNeedDoc'));S.lastSyncMsg=T('syncNeedDoc');persist();if(tab==='set')render()}return Promise.resolve(false)}
- var H=sbHeaders();H['Prefer']='resolution=merge-duplicates';
- var body={patient_code:patientCode(),doctor_code:S.doctorCode,payload:buildPayload(),updated_at:new Date().toISOString()};
- return fetch(sbBase()+'/rest/v1/patient_data',{method:'POST',headers:H,body:JSON.stringify(body)}).then(function(r){
-  if(!r.ok)return sbErr(r);
-  S.lastSync=Date.now();S.lastSyncMsg='';persist();
-  return fetchDoctorNote().then(function(){if(!auto)toast(T('syncOk'));if(tab==='set'||tab==='home')render();return true});
- }).catch(function(e){var d=sbFailText(e);S.lastSyncMsg=d;persist();if(!auto)toast(T('syncFailD',{e:d}));if(tab==='set')render();return false});
-}
-function fetchDoctorNote(){
- if(!sbReady())return Promise.resolve(false);
- return fetch(sbBase()+'/rest/v1/doctor_notes?patient_code=eq.'+encodeURIComponent(patientCode())+'&select=note,next_appt,updated_at',{headers:sbHeaders()}).then(function(r){if(!r.ok)return sbErr(r);return r.json()}).then(function(rows){
-  if(rows&&rows.length&&(rows[0].note||rows[0].next_appt)){S.doctorNote={note:rows[0].note||'',next:rows[0].next_appt||'',at:rows[0].updated_at||''};processDoctorNote(rows[0]);persist()}
-  return true}).catch(function(){return false});
-}
-function processDoctorNote(row){
- if(!S.notifs)S.notifs=[];
- var at=row.updated_at||'';
- var first=(S.lastNoteTs===null||S.lastNoteTs===undefined);
- var atMs=at?Date.parse(at):NaN,lastMs=S.lastNoteTs?Date.parse(S.lastNoteTs):NaN;
- var newer=first||(!isNaN(atMs)&&(isNaN(lastMs)||atMs>lastMs));
- if(!newer)return;
- S.lastNoteTs=at||new Date().toISOString();
- var entry={t:Date.now(),note:row.note||'',next:row.next_appt||'',seen:!!first};
- S.notifs.push(entry);
- if(S.notifs.length>50)S.notifs=S.notifs.slice(-50);
- if(!first){
-  try{
-   if(window.Native&&Native.notify){
-    var body=entry.note||'';
-    if(entry.next)body=(body?body+' · ':'')+T('docNextAppt',{t:entry.next});
-    Native.notify('👨‍⚕️ '+T('docMsgT'),body||T('docMsgT'));
-   }
-  }catch(e){}
- }
- updateMsgBadge();
-}
+/* v28: doctor-app connection removed — the sync/network functions below are inert stubs,
+   kept only because older extension code references their names. Nothing is ever sent anywhere. */
+function syncNow(auto){return Promise.resolve(false)}
+function fetchDoctorNote(){return Promise.resolve()}
+function processDoctorNote(row){}
+function buildPayload(){return {}}
+function togShare(k){}
 function unreadNotifs(){if(!S.notifs)S.notifs=[];return S.notifs.filter(function(n){return !n.seen}).length}
 function updateMsgBadge(){var b=$('msgBadge');if(!b)return;var u=unreadNotifs();b.textContent=u>99?'99+':String(u);b.style.display=u?'grid':'none'}
 function notifPage(){
@@ -939,43 +883,18 @@ function notifPage(){
   return '<li><div><b>👨‍⚕️ '+T('docMsgT')+'</b>'+(n.note?'<div style="margin-top:4px">'+esc(n.note)+'</div>':'')+(n.next?'<div class="s" style="margin-top:4px">🩺 '+T('docNextAppt',{t:esc(n.next)})+'</div>':'')+'<div class="s" style="margin-top:4px">'+new Date(n.t).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div></div></li>'}).join('')+'</ul></div>';
  return h}
 var syncTimer=null;
-function autoSync(){if(!sbReady()||!S.doctorCode)return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(true)},5000)}
+function autoSync(){}
 function profileCard(){
  patientCode();var p=S.profile||{};
  var h='<div class="card"><h2><i class="sic">👤</i>'+T('profT')+'</h2><p class="s" style="margin:0 0 12px">'+T('profSub')+'</p>';
  h+='<input id="pfName" placeholder="'+T('namePh')+'" value="'+esc(p.name||'')+'">';
  h+='<div class="dg"><label>'+T('ageL')+'<input type="number" id="pfAge" min="0" max="120" value="'+esc(p.age||'')+'" placeholder="30"></label><label>'+T('phoneL')+'<input type="tel" id="pfPhone" value="'+esc(p.phone||'')+'" placeholder="01XXXXXXXXX"></label></div>';
  h+='<button class="btn" onclick="saveProfile()">'+T('save')+'</button>';
- h+='<div style="text-align:center;margin-top:16px"><div class="s">'+T('yourCode')+'</div><div style="font-size:30px;font-weight:800;letter-spacing:2px">'+esc(p.code||'')+'</div><div class="s">'+T('codeHint')+'</div><button class="btn alt sm" style="margin:8px auto 0" onclick="copyCode()">'+T('copyBtn')+'</button>'+(typeof qrxProfileQrHtml==='function'?qrxProfileQrHtml():'')+'</div></div>';
- return h}
-function saveProfile(){if(!S.profile)S.profile={};S.profile.name=$('pfName').value.trim();S.profile.age=$('pfAge').value.trim();S.profile.phone=$('pfPhone').value.trim();patientCode();save();render();toast(T('profSaved'))}
-function copyCode(){var c=patientCode(),done=false;if(window.Native&&Native.copyText){try{Native.copyText(c);done=true}catch(e){}}if(!done&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(c)}catch(e){}}toast(T('copied'))}
-function shareCard(){
- var sb=S.supabase||{url:'',key:''};
- var h='<div class="card"><h2><i class="sic">🩺</i>'+T('shareT')+'</h2><p class="s" style="margin:0 0 12px">'+T('shareSub')+'</p>';
- h+='<input id="sbUrl" placeholder="Supabase Project URL (https://xxxx.supabase.co)" value="'+esc(sb.url||'')+'">';
- h+='<input id="sbKey" placeholder="Supabase anon key" value="'+esc(sb.key||'')+'">';
- h+='<div class="row"><button class="btn alt" style="flex:1" onclick="saveSb()">'+T('sbSave')+'</button><button class="btn alt" style="flex:1" onclick="testSb()">'+T('testBtn')+'</button></div>';
- h+='<p class="s" id="sbTestOut" style="margin:8px 0 0"></p>';
- h+='<button class="btn" style="margin-top:12px" onclick="qrxOpenScan()">'+T('qrScanConnect')+'</button>';
- h+='<b class="lab" style="margin-top:16px">'+T('docCodeL')+'</b><input id="docCode" placeholder="'+T('docCodePh')+'" value="'+esc(S.doctorCode||'')+'">';
- if(S.doctorCode){h+='<p class="s" style="margin:0 0 8px">✓ '+T('linkedTo',{c:esc(S.doctorCode)})+'</p><div class="row"><button class="btn" style="flex:1" onclick="linkDoctor()">'+T('linkBtn')+'</button><button class="btn alt" style="flex:1" onclick="unlinkDoctor()">'+T('disconnect')+'</button></div>'}
- else h+='<button class="btn" onclick="linkDoctor()">'+T('linkBtn')+'</button>';
- h+='<b class="lab" style="margin-top:16px">'+T('shareWhat')+'</b>';
- var items=[['pain','shPain'],['med','shMed'],['water','shWater'],['sleep','shSleep'],['stool','shStool'],['weight','shWeight'],['food','shFood'],['sitz','shSitz']];
- var shIc={pain:'🔴',med:'💊',water:'💧',sleep:'🌙',stool:'🚽',weight:'⚖️',food:'🥗',sitz:'🛁'};
- h+=items.map(function(it){var on=!!S.share[it[0]];return '<div class="rh" style="--c:var(--pri);padding:8px 0"><div><b>'+(shIc[it[0]]?shIc[it[0]]+' ':'')+T(it[1])+'</b></div><button class="sw'+(on?' on':'')+'" style="--c:var(--pri)" aria-label="'+T(it[1])+'" onclick="togShare(\''+it[0]+'\')"></button></div>'}).join('');
- h+='<button class="btn" style="margin-top:16px" onclick="syncNow(false)">'+T('syncNow')+'</button>';
- h+='<p class="s" style="margin:8px 0 0">'+(S.lastSync?T('lastSync',{t:new Date(S.lastSync).toLocaleString(LOC())}):T('neverSynced'))+'</p>';
- if(S.lastSyncMsg)h+='<p class="s" style="margin:4px 0 0;color:var(--pain)">'+T('lastSyncErr',{e:esc(S.lastSyncMsg)})+'</p>';
  h+='</div>';
  return h}
-function doctorNoteCard(){
- var n=S.doctorNote;if(!n||(!n.note&&!n.next))return '';
- var h='<div class="card"><div class="rh" style="--c:#2F7BF0"><em>👨‍⚕️</em><div><b>'+T('docMsgT')+'</b></div></div>';
- if(n.note)h+='<p style="margin:12px 0 0">'+esc(n.note)+'</p>';
- if(n.next)h+='<p class="s" style="margin:8px 0 0">🩺 '+T('docNextAppt',{t:esc(n.next)})+'</p>';
- return h+'</div>'}
+function saveProfile(){if(!S.profile)S.profile={};S.profile.name=$('pfName').value.trim();S.profile.age=$('pfAge').value.trim();S.profile.phone=$('pfPhone').value.trim();save();render();toast(T('profSaved'))}
+function copyCode(){var c=patientCode(),done=false;if(window.Native&&Native.copyText){try{Native.copyText(c);done=true}catch(e){}}if(!done&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(c)}catch(e){}}toast(T('copied'))}
+function doctorNoteCard(){return ''}
 function render(anim){
  TODAY=dk();var f={home:home,water:water,pain:painPage,food:foodPage,sitz:sitzPage,sleep:sleepPage,rem:remPage,rep:repPage,set:setPage,more:morePage,stool:stoolPage,weight:weightPage,ex:exPage,em:emPage,fa:faPage,notif:notifPage,about:aboutPage,hist:histPage},a=$('app');
  a.innerHTML=f[tab]();renderNav();$('hb').firstChild.textContent=tab==='rem'?T('reminders'):tab==='rep'?T('report'):tab==='set'?T('settings'):tab==='notif'?T('notifT'):tab==='about'?T('aboutT'):tab==='hist'?T('histT'):TN(tab);
@@ -1008,7 +927,7 @@ function applyTheme(){
   if(window.Native&&Native.setBars)try{Native.setBars(t.bg,true)}catch(e){}
  }
 }
-window.onResumeNative=function(){applyTheme();if(tab==='rem'||tab==='set')render();try{fetchDoctorNote().then(function(){updateMsgBadge();if(tab==='home'||tab==='notif')render()})}catch(e){}};
+window.onResumeNative=function(){applyTheme();if(tab==='rem'||tab==='set')render()};
 window.addEventListener('scroll',function(){$('hb').classList.toggle('show',window.scrollY>64)},{passive:true});
 document.addEventListener('pointerdown',function(e){
  var b=e.target.closest&&e.target.closest('button,.tp');if(!b||b.classList.contains('sw')||b.classList.contains('gz'))return;
@@ -1017,7 +936,7 @@ document.addEventListener('pointerdown',function(e){
  b.appendChild(x);setTimeout(function(){x.remove()},650);
  try{if(navigator.vibrate)navigator.vibrate(6)}catch(z){}
 },{passive:true});
-applyTheme();syncRem();patientCode();render(true);initLock();updateMsgBadge();try{fetchDoctorNote().then(function(){updateMsgBadge();if(tab==='home'||tab==='notif')render()})}catch(e){}
+applyTheme();syncRem();render(true);initLock();updateMsgBadge();
 </script>
 <script>
 /* ===== PilesCare v11 extension: 24 new features (12 previous + 12 new) ===== */
@@ -1040,7 +959,7 @@ sitzTimerT:'সিটজ বাথ টাইমার',sitzTimerSub:'সময�
 rxT:'প্রেসক্রিপশনের ছবি',rxSub:'ছবি শুধু এই ফোনেই থাকবে — Supabase-এ পাঠানো হয় না (ছবি ভারী বলে)। ব্যাকআপেও ছবি থাকে না, শুধু তালিকা থাকে।',rxAdd:'ছবি যোগ করুন',
 docListT:'আমার ডাক্তারদের লিস্ট',docNamePh2:'ডাক্তারের নাম',docHospPh:'হাসপাতাল / চেম্বার',callBtn:'📞 কল',
 emgT:'জরুরি যোগাযোগ',emgNamePh:'নাম (যেমন: স্ত্রী / ভাই)',emgCall:'📞 এখনই কল করুন',
-adhT:'ওষুধ খাওয়ার হিসাব',adhSub:'আজকের ডোজ খেয়েছেন কিনা চিহ্ন দিন — ডাক্তার adherence দেখতে পাবেন।',taken:'✓ খেয়েছি',later:'পরে',skipped:'খাইনি',adhPct:'গত ৩০ দিনে adherence: {n}%',
+adhT:'ওষুধ খাওয়ার হিসাব',adhSub:'আজকের ডোজ খেয়েছেন কিনা চিহ্ন দিন।',taken:'✓ খেয়েছি',later:'পরে',skipped:'খাইনি',adhPct:'গত ৩০ দিনে adherence: {n}%',
 vnT:'ভয়েস নোট',vnSub:'কথা বলে নোট রাখুন — শুধু এই ফোনেই থাকবে, সিঙ্ক হয় না।',vnRec:'🎙️ রেকর্ড শুরু',vnStop:'⏹️ থামান',vnNo:'এই ডিভাইসে রেকর্ডিং পাওয়া যাচ্ছে না — লিখে নোট রাখুন।',vnPlay:'▶ শুনুন',
 postopT:'অপারেশনের পরের যত্ন',postopSub:'অপারেশনের তারিখ থেকে দিন ধরে করণীয় চেকলিস্ট। নিজের সার্জনের পরামর্শই চূড়ান্ত — এটি সাধারণ নির্দেশনা।',postopStart:'অপারেশনের তারিখ',postopDay:'আজ অপারেশনের পর দিন {n}',
 dqT:'ডাক্তারের প্রশ্ন',dqSub:'ডাক্তার জানতে চেয়েছেন — হ্যাঁ/না দিয়ে উত্তর দিন, উত্তর সিঙ্ক হয়ে ডাক্তারের কাছে যাবে।',yesA:'হ্যাঁ',noA:'না',dqDone:'উত্তর দেওয়া হয়েছে ✓',shAnswers:'ডাক্তারের প্রশ্নের উত্তর',
@@ -1064,7 +983,7 @@ sitzTimerT:'Sitz Bath Timer',sitzTimerSub:'When the timer ends, this bath is log
 rxT:'Prescription Photos',rxSub:'Photos stay only on this phone — they are NOT sent to Supabase (too heavy). Backups keep only the list, not the photos.',rxAdd:'Add photo',
 docListT:'My Doctors',docNamePh2:'Doctor name',docHospPh:'Hospital / chamber',callBtn:'📞 Call',
 emgT:'Emergency Contact',emgNamePh:'Name (e.g. spouse / brother)',emgCall:'📞 Call now',
-adhT:'Medicine Taken Log',adhSub:'Mark whether you took today\u2019s doses — your doctor can see adherence.',taken:'✓ Taken',later:'Later',skipped:'Skipped',adhPct:'Adherence, last 30 days: {n}%',
+adhT:'Medicine Taken Log',adhSub:'Mark whether you took today\u2019s doses.',taken:'✓ Taken',later:'Later',skipped:'Skipped',adhPct:'Adherence, last 30 days: {n}%',
 vnT:'Voice Notes',vnSub:'Record notes by voice — kept only on this phone, not synced.',vnRec:'🎙️ Start recording',vnStop:'⏹️ Stop',vnNo:'Recording is not available on this device — please type notes instead.',vnPlay:'▶ Play',
 postopT:'Post-Surgery Care',postopSub:'Day-by-day checklist from your surgery date. Your own surgeon\u2019s advice comes first — this is general guidance.',postopStart:'Surgery date',postopDay:'Today is day {n} after surgery',
 dqT:'Questions from your Doctor',dqSub:'Your doctor asked — answer Yes/No; answers sync to your doctor.',yesA:'Yes',noA:'No',dqDone:'Answered ✓',shAnswers:'Answers to doctor questions',
@@ -1208,7 +1127,6 @@ render=function(anim){
   ins+='<div class="card"><div class="rh"><em>🌙</em><div><b>'+XT('ramT')+'</b><span class="s">'+XT('ramSub')+'</span></div><button class="sw'+(X.ramadan?' on':'')+'" onclick="v11Ram()"></button></div>'+(X.ramadan?'<div class="rh" style="padding:10px 0"><div><b>'+XT('sehri')+' / '+XT('iftar')+' '+T('reminders')+'</b></div><button class="sw'+(X.ramRem.on?' on':'')+'" onclick="v11RamRem()"></button></div><div class="dg"><label>'+XT('sehri')+'<input type="time" value="'+X.ramRem.sehri+'" onchange="v11RamTime(\'sehri\',this.value)"></label><label>'+XT('iftar')+'<input type="time" value="'+X.ramRem.iftar+'" onchange="v11RamTime(\'iftar\',this.value)"></label></div>':'')+'</div>';
   ins+='<div class="card"><div class="rh"><em>🏥</em><div><b>'+XT('postopT')+'</b><span class="s">'+XT('postopSub')+'</span></div><button class="sw'+(S.postop.on?' on':'')+'" onclick="v11Postop()"></button></div>'+(S.postop.on?'<label class="s" style="display:block;margin-top:10px">'+XT('postopStart')+'<input type="date" value="'+esc(S.postop.start||'')+'" onchange="v11PostopDate(this.value)"></label>':'')+'</div>';
   ins+='<div class="card"><h2><i class="sic">🚨</i>'+XT('emgT')+'</h2><input id="veN" placeholder="'+XT('emgNamePh')+'" value="'+esc(S.emg?S.emg.name||'':'')+'"><input id="veP" type="tel" placeholder="'+T('phoneL')+'" value="'+esc(S.emg?S.emg.phone||'':'')+'"><button class="btn" onclick="v11SaveEmg()">'+T('save')+'</button></div>';
-  ins+='<div class="card"><div class="rh"><div><b>'+XT('shAnswers')+'</b></div><button class="sw'+(S.share.answers?' on':'')+'" onclick="togShare(\'answers\')"></button></div><p class="s" style="margin:8px 0 0">'+syncTickHtml()+'</p></div>';
   app.insertAdjacentHTML('beforeend',ins)}
  if(tab==='rep'){var sc7=healthScore(7),sc30=healthScore(30),st=streak(),bd=badges();
   ins='<div class="card"><h2>📈 '+XT('scoreT')+'</h2><div style="display:flex;gap:16px;text-align:center"><div style="flex:1"><div style="font-size:30px;font-weight:800">'+bn(sc7)+'</div><div class="s">'+XT('scoreW')+' / 100</div></div><div style="flex:1"><div style="font-size:30px;font-weight:800">'+bn(sc30)+'</div><div class="s">'+XT('scoreM')+' / 100</div></div><div style="flex:1"><div style="font-size:30px;font-weight:800">🔥 '+bn(st)+'</div><div class="s">'+XT('streakD')+'</div></div></div>'+(bd.length?'<p class="s" style="margin:10px 0 0">'+XT('badgesT')+': '+bd.join(' · ')+'</p>':'')+'</div>';
@@ -1284,122 +1202,6 @@ tagScoreCard();
 </script>
 
 <script>
-/* ===== PilesCare v16: QR doctor linking — scan the doctor's QR to connect (no typing); own patient QR in the profile card =====
-   Doctor QR payload (JSON): {"t":"pcd","u":<supabaseUrl>,"k":<publishableKey>,"d":<doctorCode>,"n":<doctorName>}
-   Patient QR payload (JSON): {"t":"pcp","c":<patientCode>,"n":<patientName>}
-   Libraries: assets/qrcode.js (generation, kazuhikoarase) + assets/jsQR.js (decoding). Manual code entry stays as backup. */
-Object.assign(STR.bn,{qrScanConnect:'QR স্ক্যান করে যুক্ত হোন',qrScanTitle:'QR স্ক্যান করুন',qrHint:'ডাক্তারের QR কোডটি ফ্রেমের ভিতরে রাখুন',qrCancel:'বাতিল',qrGallery:'গ্যালারি থেকে ছবি বেছে নিন',qrCamFail:'ক্যামেরা চালু করা যায়নি — গ্যালারি থেকে QR-এর ছবি বেছে নিন',qrNoCode:'ছবিতে কোনো QR কোড পাওয়া যায়নি',qrInvalid:'এই QR কোডটি সঠিক নয়',qrWrongType:'এটি রোগীর QR — ডাক্তারের QR স্ক্যান করুন',qrMineHint:'ডাক্তার এই QR স্ক্যান করে আপনাকে তার তালিকায় যোগ করতে পারবেন'});
-Object.assign(STR.en,{qrScanConnect:'Connect by scanning QR',qrScanTitle:'Scan QR code',qrHint:"Place the doctor's QR code inside the frame",qrCancel:'Cancel',qrGallery:'Pick QR image from gallery',qrCamFail:'Could not start the camera — pick a QR image from the gallery',qrNoCode:'No QR code found in the image',qrInvalid:'This QR code is not valid',qrWrongType:"This is a patient QR — scan a doctor's QR instead",qrMineHint:'Your doctor can scan this QR to add you to their patient list'});
-var qrxScan={on:false,stream:null,timer:null,detector:null,cv:null,last:'',lastAt:0};
-function qrxSetUtf8(){try{if(typeof qrcode!=='undefined'&&qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']}catch(e){}}
-function qrxMakeSvg(text){try{if(typeof qrcode==='undefined')return '';qrxSetUtf8();var qr=qrcode(0,'M');qr.addData(String(text));qr.make();return qr.createSvgTag({cellSize:5,margin:10,scalable:true}).replace('<svg ','<svg style="width:100%;height:auto;display:block" ')}catch(e){return ''}}
-function qrxPatientPayloadStr(){var p=(typeof S!=='undefined'&&S.profile)||{};return JSON.stringify({t:'pcp',c:patientCode(),n:p.name||''})}
-function qrxProfileQrHtml(){var svg=qrxMakeSvg(qrxPatientPayloadStr());if(!svg)return '';return '<div style="margin-top:16px"><div class="s" style="margin-bottom:8px">'+T('qrMineHint')+'</div><div style="background:#fff;padding:12px;border-radius:16px;border:1px solid var(--line);max-width:230px;margin:0 auto">'+svg+'</div></div>'}
-function qrxApplyDoctor(obj){
- if(!obj||obj.t!=='pcd')return false;
- var u=sbNormUrl(obj.u||''),k=sbNormKey(obj.k||''),d=String(obj.d||'').trim();
- if(!u||!k||!/^https?:\/\//i.test(u)||!d)return false;
- if(!S.supabase)S.supabase={url:'',key:''};
- S.supabase.url=u;S.supabase.key=k;sbNorm();S.doctorCode=d;
- save();render();toast(T('linkedOk'));syncNow(true);
- return true;
-}
-function qrxHandleScanText(text){
- var obj=null;try{obj=JSON.parse(String(text||''))}catch(e){}
- if(!obj||typeof obj!=='object'){toast(T('qrInvalid'));return false}
- if(obj.t==='pcp'){toast(T('qrWrongType'));return false}
- if(obj.t!=='pcd'){toast(T('qrInvalid'));return false}
- if(qrxApplyDoctor(obj)){qrxCloseScan();return true}
- toast(T('qrInvalid'));return false;
-}
-function qrxFeed(text){if(!text)return;var now=Date.now();if(text===qrxScan.last&&now-qrxScan.lastAt<3000)return;qrxScan.last=text;qrxScan.lastAt=now;qrxHandleScanText(text)}
-function qrxBuildOverlay(){
- if(document.getElementById('qrScan'))return;
- var d=document.createElement('div');d.id='qrScan';
- d.setAttribute('style','position:fixed;inset:0;z-index:999;background:#000;display:none;flex-direction:column');
- d.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:14px;color:#fff"><b style="flex:1;font-size:18px">'+T('qrScanTitle')+'</b><button onclick="qrxCloseScan()" style="background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;cursor:pointer">'+T('qrCancel')+'</button></div>'
- +'<div style="position:relative;flex:1;overflow:hidden;background:#111"><video id="qrVid" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:50%;top:50%;width:min(68vw,260px);height:min(68vw,260px);transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);border-radius:18px;pointer-events:none"></div></div>'
- +'<p style="color:#ddd;text-align:center;margin:12px 16px 2px;font-size:14px">'+T('qrHint')+'</p>'
- +'<div style="padding:12px 16px 24px"><button class="btn alt" onclick="document.getElementById(\'qrFile\').click()">'+T('qrGallery')+'</button><input type="file" id="qrFile" accept="image/*" style="display:none" onchange="qrxOnFile(event)"></div>';
- document.body.appendChild(d);
-}
-function qrxOpenScan(){
- qrxBuildOverlay();
- var ov=document.getElementById('qrScan');if(ov)ov.style.display='flex';
- qrxScan.on=true;qrxScan.last='';qrxScan.lastAt=0;qrxScan.detector=null;
- try{if(window.BarcodeDetector)qrxScan.detector=new BarcodeDetector({formats:['qr_code']})}catch(e){qrxScan.detector=null}
- var v=document.getElementById('qrVid');
- if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&v){
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(stream){
-   if(!qrxScan.on){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}
-   qrxScan.stream=stream;v.srcObject=stream;try{var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
-   qrxScan.timer=setTimeout(qrxTick,350);
-  }).catch(function(){toast(T('qrCamFail'))});
- }else toast(T('qrCamFail'));
-}
-function qrxCloseScan(){
- qrxScan.on=false;
- if(qrxScan.timer){clearTimeout(qrxScan.timer);qrxScan.timer=null}
- if(qrxScan.stream){try{qrxScan.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}qrxScan.stream=null}
- var v=document.getElementById('qrVid');if(v){try{if(v.pause)v.pause()}catch(e){}try{v.srcObject=null}catch(e){}}
- var ov=document.getElementById('qrScan');if(ov)ov.style.display='none';
-}
-function qrxTick(){
- if(!qrxScan.on)return;
- var v=document.getElementById('qrVid');
- if(v&&v.readyState>=2&&v.videoWidth>0){
-  if(qrxScan.detector){
-   qrxScan.detector.detect(v).then(function(codes){if(codes&&codes.length&&codes[0].rawValue)qrxFeed(codes[0].rawValue)}).catch(function(){});
-  }else if(typeof jsQR!=='undefined'){
-   try{
-    var w=v.videoWidth,h=v.videoHeight,sc=Math.min(1,640/w),cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
-    if(!qrxScan.cv)qrxScan.cv=document.createElement('canvas');
-    var cv=qrxScan.cv;cv.width=cw;cv.height=ch;
-    var cx=cv.getContext('2d');cx.drawImage(v,0,0,cw,ch);
-    var id=cx.getImageData(0,0,cw,ch),res=jsQR(id.data,cw,ch);
-    if(res&&res.data)qrxFeed(res.data);
-   }catch(e){}
-  }
- }
- if(qrxScan.on)qrxScan.timer=setTimeout(qrxTick,300);
-}
-function qrxJsQrImage(img,cb){
- try{
-  if(typeof jsQR==='undefined'){cb(null);return}
-  var w=img.naturalWidth||img.width||0,h=img.naturalHeight||img.height||0;
-  if(!w||!h){cb(null);return}
-  var sc=Math.min(1,1000/Math.max(w,h)),cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
-  var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
-  var cx=cv.getContext('2d');cx.drawImage(img,0,0,cw,ch);
-  var id=cx.getImageData(0,0,cw,ch),res=jsQR(id.data,cw,ch);
-  cb(res&&res.data?res.data:null);
- }catch(e){cb(null)}
-}
-function qrxDecodeImage(img,cb){
- try{
-  if(window.BarcodeDetector){
-   new BarcodeDetector({formats:['qr_code']}).detect(img).then(function(codes){
-    if(codes&&codes.length&&codes[0].rawValue)cb(codes[0].rawValue);else qrxJsQrImage(img,cb);
-   }).catch(function(){qrxJsQrImage(img,cb)});
-   return;
-  }
- }catch(e){}
- qrxJsQrImage(img,cb);
-}
-function qrxOnFile(ev){
- var inp=ev&&ev.target?ev.target:null;
- var f=inp&&inp.files&&inp.files[0]?inp.files[0]:null;
- if(inp)inp.value='';
- if(!f)return;
- var url=null;try{if(window.URL&&URL.createObjectURL)url=URL.createObjectURL(f)}catch(e){}
- if(!url){toast(T('qrNoCode'));return}
- var img=new Image();
- img.onload=function(){qrxDecodeImage(img,function(text){try{if(URL.revokeObjectURL)URL.revokeObjectURL(url)}catch(e){}if(text)qrxFeed(text);else toast(T('qrNoCode'))})};
- img.onerror=function(){toast(T('qrNoCode'))};
- img.src=url;
-}
-window.__qr={makeSvg:qrxMakeSvg,patientPayload:qrxPatientPayloadStr,profileQrHtml:qrxProfileQrHtml,applyDoctor:qrxApplyDoctor,handle:qrxHandleScanText,feed:qrxFeed,decodeImage:qrxDecodeImage,openScan:qrxOpenScan,closeScan:qrxCloseScan,onFile:qrxOnFile};
-</script><script>
 /* ===== PilesCare v17: Home declutter — Today's Routine gets its own page =====
    Home keeps only the header banner, the main tile grid, the water hero and the
    emergency call button. The routine checklist moved here from Home; it is
