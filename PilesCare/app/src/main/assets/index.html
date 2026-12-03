@@ -101,7 +101,7 @@ input:focus,textarea:focus{outline:0;background:var(--surf);border-color:var(--p
 nav{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding:0 16px;pointer-events:none;z-index:10}
 nav .bar{pointer-events:auto;width:100%;max-width:440px;background:var(--glass);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--line);border-radius:36px;padding:6px;box-shadow:0 18px 40px -14px rgba(20,40,80,.4),inset 0 1px 0 rgba(255,255,255,.4)}
 nav .btns{position:relative;display:flex}
-nav .ind{position:absolute;top:0;bottom:0;left:0;width:14.2857%;border-radius:30px;background:color-mix(in srgb,var(--pri) 17%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 22%,transparent);transition:transform .5s var(--spring),opacity .3s}
+nav .ind{position:absolute;top:0;bottom:0;left:0;width:16.6667%;border-radius:30px;background:color-mix(in srgb,var(--pri) 17%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 22%,transparent);transition:transform .5s var(--spring),opacity .3s}
 nav button{position:relative;flex:1;background:none;border:0;color:var(--sec);min-height:56px;padding:8px 0;font-size:12px;border-radius:30px;transition:color .25s}
 nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px;transition:transform .4s var(--spring)}
 nav button.on{color:var(--pri);font-weight:700}nav button.on svg{transform:translateY(-1px) scale(1.14)}
@@ -242,6 +242,26 @@ nav button.on{background:transparent;color:#fff}
 }
 /* ===== v25: Settings card-title icon badges (visual only) ===== */
 .sic{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:19px;font-style:normal;background:color-mix(in srgb,var(--pri) 12%,transparent);vertical-align:middle;margin-right:9px}
+
+/* ===== v29: One UI style Settings (visual only) ===== */
+#app.ouiSet h1{font-size:32px;margin-bottom:4px}
+#app.ouiSet .card{border:0;border-radius:26px;padding:22px 20px;margin-bottom:12px;box-shadow:0 8px 22px -10px rgba(30,60,100,.16),0 2px 6px -4px rgba(30,60,100,.06)}
+#app.ouiSet .card h2{font-size:19px;margin-bottom:14px}
+#app.ouiSet .card h2 .sic{width:44px;height:44px;border-radius:14px;font-size:21px}
+#app.ouiSet .rh{gap:14px}
+#app.ouiSet .rh em{width:46px;height:46px;border-radius:15px;box-shadow:none}
+#app.ouiSet .rh b{font-size:17px}
+#app.ouiSet .sw{width:58px;height:34px}
+#app.ouiSet .ch{min-height:48px;padding:10px 20px;font-weight:600}
+#app.ouiSet .ch.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+#app.ouiSet input,#app.ouiSet select{border-radius:16px}
+#app.ouiSet .btn{border-radius:16px}
+#app.ouiSet .swatches{gap:12px}
+#app.ouiSet .swatch{width:44px;height:44px;border-radius:50%}
+#app.ouiSet .card .rh{padding:10px 0}
+#app.ouiSet .card .rh:first-child{padding-top:0}
+#app.ouiSet .card .rh:last-child{padding-bottom:0}
+:root[data-theme="dark"] #app.ouiSet .card{box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>
@@ -255,7 +275,7 @@ nav button.on{background:transparent;color:#fff}
 <script src="foods.js"></script>
 <script>
 window.FOODS=window.FOODS||[];
-var GOAL=8,tab='home',S={water:{},pain:[],food:[],sitz:[]},pop=-1,fresh=false,TABS=['home','water','pain','food','sitz','sleep','hist'];
+var GOAL=8,tab='home',S={water:{},pain:[],food:[],sitz:[]},pop=-1,fresh=false,TABS=['home','water','pain','food','sitz','sleep'];
 var DEF={water:{on:false,times:['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00']},pain:{on:false,times:['21:00']},food:{on:false,times:['09:00','13:30','20:00']},sitz:{on:false,times:['08:30','14:00','20:30']}};
 var lv=3,pbl=false,psw=false,pj=false,meal='',fsp=false,ffb=false,smin=10;
 try{var r=localStorage.getItem('pilesCare');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -380,7 +400,7 @@ function home(){
  return '<div class="top"><div><p class="s">'+T('appName')+'</p></div></div>'+
  '<div class="seg">'+d.map(function(x,i){return '<i class="'+(x?'on':'')+'" style="--c:'+cl[i]+'"></i>'}).join('')+'</div><p class="s" style="margin:0">'+msg+'</p>'+
  '<div class="hero"><div class="hrow">'+glass(pc,w,'h')+'<div><div class="s">'+T('todayWater')+'</div><div class="big">'+(w>=GOAL?T('goalDone'):T('glassesLeft',{n:bn(GOAL-w)}))+'</div></div></div><button class="btn on-dark" onclick="quickW()">'+ic('plus').replace('width','width')+' '+T('oneGlass')+'</button></div>'+
- '<div class="grid">'+tile('water','var(--water)',T('glassesN',{n:bn(w)}),T('tileWaterSub'),d[0])+tile('pain','var(--pain)',lastP===null?'—':bn(lastP)+'/'+bn(10),T('tilePainSub'),d[1])+tile('sitz','var(--bath)',T('timesN',{n:bn(ns)}),T('tab_sitz'),d[2])+tile('food','var(--food)',T('itemsN',{n:bn(nf)}),T('tileFoodSub'),d[3])+tile('routine','#12A37F',bn(rtN)+'/'+bn(5),T('routineT'),rtN===5)+'</div>'+
+ '<div class="grid">'+tile('water','var(--water)',T('glassesN',{n:bn(w)}),T('tileWaterSub'),d[0])+tile('pain','var(--pain)',lastP===null?'—':bn(lastP)+'/'+bn(10),T('tilePainSub'),d[1])+tile('sitz','var(--bath)',T('timesN',{n:bn(ns)}),T('tab_sitz'),d[2])+tile('food','var(--food)',T('itemsN',{n:bn(nf)}),T('tileFoodSub'),d[3])+tile('routine','#12A37F',bn(rtN)+'/'+bn(5),T('routineT'),rtN===5)+tile('hist','#7C5CFC',T('histT'),T('open'),false)+'</div>'+
   '<div class="card"><div class="rh" style="--c:#5B6ABF"><em>'+ic('sleep')+'</em><div><b>'+T('sleepTrack')+'</b><span class="s">'+(S.sleepStart?T('sleepStarted')+tm(S.sleepStart):T('lastNight')+(S.sleep.length?durTxt(S.sleep[S.sleep.length-1].dur):T('noRecordYet')))+'</span></div><button class="btn sm" onclick="go(\'sleep\')">'+T('open')+'</button></div></div>'+
   moreCard()+'<div class="card"><h2>'+T('todayTips')+'</h2><ul class="tips list"><li>'+T('tip1')+'</li><li>'+T('tip2')+'</li><li>'+T('tip3')+'</li></ul>'+
  '<p class="s warn">'+T('warnDoctor')+'</p></div>'+
@@ -547,7 +567,7 @@ function aboutPage(){
  h+='<div class="card" style="text-align:center"><p style="margin:0;font-size:17px">👩‍💻 '+T('aboutMadeBy')+'</p></div>';
  return h}
 function histPage(){
- var h='<h1>'+T('histT')+'</h1><p class="s" style="margin:0 0 24px">'+T('histSub')+'</p>';
+ var h='<button class="ch back" onclick="go(\'home\')">‹ '+T('tab_home')+'</button><h1>'+T('histT')+'</h1><p class="s" style="margin:0 0 24px">'+T('histSub')+'</p>';
  for(var d=0;d<7;d++){
   var dt=new Date();dt.setDate(dt.getDate()-d);var k=dk(dt);
   var on=function(x){return dk(new Date(x.t))===k};
@@ -897,7 +917,7 @@ function copyCode(){var c=patientCode(),done=false;if(window.Native&&Native.copy
 function doctorNoteCard(){return ''}
 function render(anim){
  TODAY=dk();var f={home:home,water:water,pain:painPage,food:foodPage,sitz:sitzPage,sleep:sleepPage,rem:remPage,rep:repPage,set:setPage,more:morePage,stool:stoolPage,weight:weightPage,ex:exPage,em:emPage,fa:faPage,notif:notifPage,about:aboutPage,hist:histPage},a=$('app');
- a.innerHTML=f[tab]();renderNav();$('hb').firstChild.textContent=tab==='rem'?T('reminders'):tab==='rep'?T('report'):tab==='set'?T('settings'):tab==='notif'?T('notifT'):tab==='about'?T('aboutT'):tab==='hist'?T('histT'):TN(tab);
+ a.innerHTML=f[tab]();a.classList.toggle('ouiSet',tab==='set');renderNav();$('hb').firstChild.textContent=tab==='rem'?T('reminders'):tab==='rep'?T('report'):tab==='set'?T('settings'):tab==='notif'?T('notifT'):tab==='about'?T('aboutT'):tab==='hist'?T('histT'):TN(tab);
  var kids=a.children;
  if(anim){for(var i=0;i<kids.length;i++){kids[i].style.setProperty('--i',i);kids[i].classList.add('in')}}
  else{var q=a.querySelectorAll('.in');for(var j=0;j<q.length;j++)q[j].classList.remove('in')}
@@ -909,7 +929,7 @@ function render(anim){
   a.querySelectorAll('[data-top]').forEach(function(e){e.style.top=e.dataset.top+'%'});
  })});
 }
-var hh=location.hash.slice(1);if(TABS.indexOf(hh)>=0||hh==='rem'||hh==='rep'||hh==='set'||hh==='more'||hh==='stool'||hh==='weight'||hh==='ex'||hh==='em'||hh==='fa'||hh==='notif'||hh==='about')tab=hh;
+var hh=location.hash.slice(1);if(TABS.indexOf(hh)>=0||hh==='rem'||hh==='rep'||hh==='set'||hh==='more'||hh==='stool'||hh==='weight'||hh==='ex'||hh==='em'||hh==='fa'||hh==='notif'||hh==='about'||hh==='hist')tab=hh;
 function applyTheme(){
  var t=(typeof S!=='undefined'&&S.theme)?S.theme:{bg:'#FFFFFF',pri:'#0D9F7F'};
  var night=typeof S!=='undefined'&&!!S.night;
@@ -1215,7 +1235,7 @@ function routinePage(){
 var prevRender17=render;
 render=function(anim){
  if(tab==='routine'){
-  TODAY=dk();var a=$('app');a.innerHTML=routinePage();renderNav();
+  TODAY=dk();var a=$('app');a.innerHTML=routinePage();a.classList.remove('ouiSet');renderNav();
   try{$('hb').firstChild.textContent=T('routineT')}catch(e){}
   window.scrollTo(0,0);return;
  }
