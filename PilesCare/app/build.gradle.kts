@@ -11,7 +11,7 @@ android {
         applicationId = "com.pilescare.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 30
+        versionCode = 36
         versionName = "1.0"
     }
 
