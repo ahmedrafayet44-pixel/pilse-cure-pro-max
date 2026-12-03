@@ -23,6 +23,7 @@ h1{font-size:34px;line-height:1.25;margin:0 0 8px;letter-spacing:-.3px}h2{font-s
 #msgBadge{position:absolute;top:0;right:0;min-width:20px;height:20px;border-radius:999px;background:var(--pain);color:#fff;font-size:12px;font-weight:700;display:none;place-items:center;padding:0 5px;border:2px solid var(--bg)}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 10px 24px -12px rgba(30,60,100,.18),0 2px 6px -2px rgba(30,60,100,.08)}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px;padding-top:32px}
+.appnm{font-size:20px;font-weight:800;color:var(--ink);margin:0;letter-spacing:-.2px}
 .top p{margin:0}
 .leaf,button.leaf{flex:none;width:48px;height:48px;border-radius:50%;background:var(--surf);border:1px solid var(--line);box-shadow:var(--sh);display:grid;place-items:center;padding:0;color:var(--pri)}
 .leaf svg{width:24px;height:24px}
@@ -129,7 +130,8 @@ nav button.on{color:var(--pri);font-weight:700}nav button.on svg{transform:trans
 .bb{fill:#fff;opacity:0;animation:bub 3.4s ease-in infinite}
 @keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.7}85%{opacity:.4}100%{transform:translateY(calc(var(--rise)*-1));opacity:0}}
 .gc{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:20px;pointer-events:none;color:var(--ink);text-shadow:0 1px 8px var(--surf)}
-.gl.gh .gc{color:#fff;text-shadow:0 2px 8px rgba(0,40,120,.45)}
+.gl.gh .gc{color:#fff;text-shadow:0 2px 8px rgba(0,40,120,.45);font-size:15px}
+.gc small{font-size:10px;font-weight:600}
 .gdrop{position:absolute;left:50%;top:-4%;width:12px;height:16px;margin-left:-6px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:var(--gc);animation:drip .8s ease-in both;pointer-events:none}
 @keyframes drip{0%{transform:translateY(-26px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(54px);opacity:0}}
 .gl.add svg{animation:gjump .6s var(--spring)}.gl.sub svg{animation:gshk .45s}
@@ -292,6 +294,21 @@ nav button.on{background:transparent;color:#fff}
 #app.waterUi .bars div.today i{box-shadow:0 0 0 2px var(--water)}
 :root[data-theme="dark"] #app.waterUi .whero{background:linear-gradient(150deg,#1D4ED8,#0369A1)}
 :root:not([data-theme="light"]) #app.waterUi .whero{background:linear-gradient(150deg,#1D4ED8,#0369A1)}
+.wcard{background:linear-gradient(160deg,#111C33,#0A0F1E);border-radius:28px;padding:22px;color:#fff;margin-bottom:16px;box-shadow:0 18px 36px -18px rgba(5,10,25,.55);cursor:pointer}
+.wc-t{font-size:16px;font-weight:600;color:#E8EEF9}
+.wc-big{font-size:56px;font-weight:800;line-height:1.08;margin-top:6px}
+.wc-goal{font-size:16px;color:#9AA7BD;margin-top:2px}
+.wc-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px}
+.wc-add{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+.wc-add:active{background:rgba(255,255,255,.12)}
+.wc-week{display:flex;gap:9px;align-items:flex-end}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;color:#8B96AB;min-width:14px}
+.wm{height:20px;display:flex;align-items:flex-end;justify-content:center}
+.wd .d{width:6px;border-radius:99px;background:#3A465E;display:block}
+.wd .d.ok{background:#3DDC5F}
+.wd .d.part{background:#5B6B84}
+.wd .d.now{background:#3DDC5F}
+.wd.now{color:#fff;font-weight:800}
 #app.ouiSet input,#app.ouiSet select{border-radius:16px}
 #app.ouiSet .btn{border-radius:16px}
 #app.ouiSet .swatches{gap:12px}
@@ -317,6 +334,7 @@ var GOAL=8,tab='home',S={water:{},pain:[],food:[],sitz:[]},pop=-1,fresh=false,TA
 var DEF={water:{on:false,times:['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00']},pain:{on:false,times:['21:00']},food:{on:false,times:['09:00','13:30','20:00']},sitz:{on:false,times:['08:30','14:00','20:30']}};
 var lv=3,pbl=false,psw=false,pj=false,meal='',fsp=false,ffb=false,smin=10;
 try{var r=localStorage.getItem('pilesCare');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(S.x&&S.x.wgoalMl)GOAL=Math.max(1,Math.round(S.x.wgoalMl/250));
 if(!S.rem)S.rem=JSON.parse(JSON.stringify(DEF));
 if(!S.sleep)S.sleep=[];if(S.sleepStart===undefined)S.sleepStart=null;if(!S.med)S.med=[];if(!S.theme)S.theme={bg:'#FFFFFF',pri:'#0D9F7F'};
 if(!S.lang)S.lang='bn';if(S.night===undefined)S.night=false;
@@ -335,7 +353,7 @@ function todays(a){return a.filter(function(x){return dk(new Date(x.t))===TODAY}
 function $(i){return document.getElementById(i)}
 var STR={
 bn:{
-appName:'পাইলস কেয়ার',tab_home:'হোম',tab_water:'পানি',tab_pain:'ব্যথা',tab_food:'খাবার',tab_sitz:'সিটজ বাথ',tab_sleep:'ঘুম',reminders:'রিমাইন্ডার',report:'রিপোর্ট',settings:'সেটিংস',del:'মুছুন',close:'বন্ধ করুন',hour:'ঘণ্টা',minute:'মিনিট',
+appName:'PilesCare',tab_home:'হোম',tab_water:'পানি',tab_pain:'ব্যথা',tab_food:'খাবার',tab_sitz:'সিটজ বাথ',tab_sleep:'ঘুম',reminders:'রিমাইন্ডার',report:'রিপোর্ট',settings:'সেটিংস',del:'মুছুন',close:'বন্ধ করুন',hour:'ঘণ্টা',minute:'মিনিট',
 g_morning:'সুপ্রভাত',g_noon:'শুভ দুপুর',g_evening:'শুভ সন্ধ্যা',g_night:'শুভ রাত্রি',msgAll:'দারুণ! আজকের সব যত্ন সম্পন্ন 🎉',tasksDone:'কাজ সম্পন্ন, চালিয়ে যান',msgStart:'আজকের যত্ন শুরু করা যাক',todayWater:'আজকের পানি',goalDone:'লক্ষ্য পূরণ হয়েছে! 🎉',glassesLeft:'{n} গ্লাস বাকি',oneGlass:'এক গ্লাস পানি',glassesN:'{n} গ্লাস',timesN:'{n} বার',itemsN:'{n} আইটেম',tileWaterSub:'পানি পান',tilePainSub:'সর্বশেষ ব্যথা',tileFoodSub:'আজকের খাবার',sleepTrack:'ঘুম ট্র্যাকিং',sleepStarted:'ঘুম শুরু হয়েছে: ',lastNight:'গত রাত: ',noRecordYet:'এখনো রেকর্ড নেই',open:'খুলুন',todayTips:'আজকের পরামর্শ',tip1:'বেশি করে আঁশযুক্ত খাবার খান: শাক, ফল, ডাল, লাল আটা।',tip2:'টয়লেটে বেশিক্ষণ বসে থাকবেন না, জোরে চাপ দেবেন না।',tip3:'কুসুম গরম পানিতে ১০–১৫ মিনিট সিটজ বাথ নিন।',warnDoctor:'রক্তপাত বেশি হলে, তীব্র ব্যথা হলে বা কয়েক দিনে ভালো না হলে ডাক্তার দেখান।',endLine:'নিজের যত্ন নিন, প্রতিদিন একটু একটু করে 💚',colourChanged:'রঙ বদলেছে 🎨',
 waterTitle:'পানি পান',waterSub:'দিনে অন্তত {n} গ্লাস পানি নরম মল পেতে সাহায্য করে।',todayN:'আজ: {n} গ্লাস',glassHint:'গ্লাসের উপরে ছুঁলে যোগ হবে, নিচে ছুঁলে কমবে',ofGlasses:'{n} গ্লাসের মধ্যে',last7:'শেষ ৭ দিন',goalToast:'অভিনন্দন! আজকের লক্ষ্য পূরণ 🎉',glass:'গ্লাস',ariaAddGlass:'এক গ্লাস যোগ করুন',ariaRemoveGlass:'এক গ্লাস কমান',
 painTitle:'ব্যথা ট্র্যাকিং',painSub:'এখন ব্যথা কতটা? ০ মানে নেই, ১০ মানে অসহ্য।',painPick:'ব্যথার মাত্রা বেছে নিন',chipBlood:'🩸 রক্ত পড়েছে',chipSwell:'🔥 ফোলা/চুলকানি',chipBurn:'জ্বালা',painNotePh:'নোট (যেমন: মলত্যাগের সময় ব্যথা)',save:'সংরক্ষণ করুন',last7Max:'শেষ ৭ দিনের সর্বোচ্চ ব্যথা',todayRecords:'আজকের রেকর্ড',tagBlood:'রক্ত',tagSwell:'ফোলা/চুলকানি',painEmpty:'আজ এখনো কোনো রেকর্ড নেই। ব্যথার মাত্রা বেছে প্রথম রেকর্ডটি সংরক্ষণ করুন।',pickLevel:'মাত্রা বাছুন',toastPainLow:'ভালো খবর! ব্যথা কম 💚',toastPain:'রেকর্ড হয়েছে, একটু বিশ্রাম নিন 🌿',
@@ -367,7 +385,7 @@ bakT:'ডাটা ব্যাকআপ',bakSub:'সব রেকর্ড JSON
 tileStool:'মলত্যাগের ডায়েরি',tileWeight:'ওজন ও BMI',tileEx:'কেগেল ব্যায়াম',tileEm:'জরুরি পরামর্শ',tileFa:'খাবারের পরামর্শ',tileRep:'রিপোর্ট',profT:'রোগীর প্রোফাইল',profSub:'আপনার তথ্য।',namePh:'আপনার নাম',ageL:'বয়স',phoneL:'ফোন নম্বর',yourCode:'আপনার রোগী কোড',codeHint:'এই কোডটি আপনার ডাক্তারকে দিন — তিনি আপনার রিপোর্ট দেখতে পারবেন।',copyBtn:'কপি করুন',copied:'কপি হয়েছে 📋',profSaved:'সেভ হয়েছে ✓',shareT:'ডাক্তারের সাথে শেয়ার',shareSub:'Supabase সেটআপ করে ডাক্তারের কোড দিয়ে যুক্ত হোন — আপনার বেছে দেওয়া রেকর্ড ডাক্তার দেখতে পারবেন।',sbSave:'সেটআপ সেভ করুন',docCodeL:'ডাক্তারের কোড',docCodePh:'যেমন: DC-XXXXXX',linkBtn:'যুক্ত হোন',linkedTo:'যুক্ত আছেন: {c}',disconnect:'সংযোগ বিচ্ছিন্ন',shareWhat:'যা যা শেয়ার হবে',shPain:'ব্যথার রেকর্ড',shMed:'ওষুধের তালিকা',shWater:'পানির হিসাব',shSleep:'ঘুমের রেকর্ড',shStool:'মলত্যাগের ডায়েরি',shWeight:'ওজন',syncNow:'এখনই সিঙ্ক করুন',lastSync:'শেষ সিঙ্ক: {t}',neverSynced:'এখনো সিঙ্ক হয়নি',syncOk:'সিঙ্ক সম্পন্ন ✓',syncFail:'সিঙ্ক হয়নি — ইন্টারনেট ও সেটআপ চেক করুন',syncNeedSetup:'আগে Supabase URL ও anon key দিন',syncNeedDoc:'আগে ডাক্তারের কোড দিয়ে যুক্ত হোন',linkedOk:'ডাক্তারের সাথে যুক্ত হয়েছেন ✓',disconnDone:'সংযোগ বিচ্ছিন্ন হয়েছে',docMsgT:'ডাক্তারের বার্তা',docNextAppt:'পরের অ্যাপয়েন্টমেন্ট: {t}',testBtn:'সংযোগ পরীক্ষা করুন',testIng:'পরীক্ষা হচ্ছে…',testOk:'সংযোগ ঠিক আছে ✓',testFailD:'সংযোগ হয়নি — {e}',testNeed:'আগে URL ও key ঠিকমতো দিন',syncFailD:'সিঙ্ক হয়নি — {e}',lastSyncErr:'শেষ সিঙ্ক চেষ্টা ব্যর্থ: {e}',shFood:'খাবারের রেকর্ড',shSitz:'সিটজ বাথ',notifT:'নোটিফিকেশন',notifSub:'অ্যাপের বার্তা',notifEmpty:'এখনো কোনো নোটিফিকেশন নেই।',aboutT:'আমাদের সম্পর্কে',aboutAppName:'পাইলস কেয়ার',aboutDesc:'পাইলসের যত্নের জন্য একটি সহজ স্বাস্থ্য ট্র্যাকার — ব্যথা, পানি, খাবার, ঘুম আর ওষুধের হিসাব রাখুন প্রতিদিন।',aboutVerL:'সংস্করণ',aboutMadeBy:'অ্যাপটি তৈরি করেছেন Nur Hasanah',histT:'দিনপঞ্জি',tab_hist:'দিনপঞ্জি',histSub:'শেষ ৭ দিনের সব রেকর্ড — কোন দিন কী খেয়েছেন, কী হয়েছে, এক পেজে।',histToday:'আজ',histEmpty:'কোনো রেকর্ড নেই',histMed:'ওষুধ',histTotal:'মোট'
 },
 en:{
-appName:'Piles Care',tab_home:'Home',tab_water:'Water',tab_pain:'Pain',tab_food:'Food',tab_sitz:'Sitz Bath',tab_sleep:'Sleep',reminders:'Reminders',report:'Report',settings:'Settings',del:'Delete',close:'Close',hour:'hr',minute:'min',
+appName:'PilesCare',tab_home:'Home',tab_water:'Water',tab_pain:'Pain',tab_food:'Food',tab_sitz:'Sitz Bath',tab_sleep:'Sleep',reminders:'Reminders',report:'Report',settings:'Settings',del:'Delete',close:'Close',hour:'hr',minute:'min',
 g_morning:'Good morning',g_noon:'Good afternoon',g_evening:'Good evening',g_night:'Good night',msgAll:'Great! All of today\u2019s care is done 🎉',tasksDone:'tasks done, keep going',msgStart:'Let\u2019s start today\u2019s care',todayWater:'Today\u2019s water',goalDone:'Goal reached! 🎉',glassesLeft:'{n} glasses left',oneGlass:'One glass of water',glassesN:'{n} glasses',timesN:'{n} times',itemsN:'{n} items',tileWaterSub:'Water intake',tilePainSub:'Latest pain',tileFoodSub:'Today\u2019s food',sleepTrack:'Sleep tracking',sleepStarted:'Sleep started: ',lastNight:'Last night: ',noRecordYet:'No record yet',open:'Open',todayTips:'Today\u2019s tips',tip1:'Eat plenty of fiber-rich food: greens, fruit, lentils, whole-wheat flour.',tip2:'Do not sit on the toilet for long, and do not strain hard.',tip3:'Take a sitz bath in lukewarm water for 10–15 minutes.',warnDoctor:'If bleeding is heavy, pain is severe, or it does not improve in a few days, see a doctor.',endLine:'Take care of yourself, a little every day 💚',colourChanged:'Colour changed 🎨',
 waterTitle:'Drink Water',waterSub:'Drinking at least {n} glasses of water a day helps keep stools soft.',todayN:'Today: {n} glasses',glassHint:'Tap the top of the glass to add, the bottom to remove',ofGlasses:'of {n} glasses',last7:'Last 7 days',goalToast:'Congratulations! Today\u2019s goal reached 🎉',glass:'glass',ariaAddGlass:'Add one glass',ariaRemoveGlass:'Remove one glass',
 painTitle:'Pain Tracking',painSub:'How much pain now? 0 = none, 10 = unbearable.',painPick:'Pick the pain level',chipBlood:'🩸 Bleeding',chipSwell:'🔥 Swelling/itching',chipBurn:'Burning',painNotePh:'Note (e.g. pain during bowel movement)',save:'Save',last7Max:'Highest pain, last 7 days',todayRecords:'Today\u2019s records',tagBlood:'Blood',tagSwell:'Swelling/itching',painEmpty:'No record yet today. Pick a level and save your first record.',pickLevel:'Pick a level',toastPainLow:'Good news! Low pain 💚',toastPain:'Recorded — take some rest 🌿',
@@ -420,7 +438,7 @@ function glass(p,w,id){
  '<g clip-path="url(#c'+g+')"><g class="glv" data-y="'+y1+'" style="transform:translateY('+y0+'px);--rise:'+Math.max(B-16,0)+'px">'+
  '<g class="gw2"><path d="'+WV+'" fill="url(#'+g+')" opacity=".45"/></g><g class="gw1"><path d="'+WV+'" fill="url(#'+g+')"/></g><rect x="0" y="6" width="120" height="200" fill="url(#'+g+')"/>'+bub+'</g></g>'+
  '<path d="'+P+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" opacity=".85"/><path d="'+(bot?'M40 62L40 138':'M30 26L35 136')+'" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>'+
- '<b class="gc">'+bn(w)+'/'+bn(GOAL)+'</b><button class="gz up" aria-label="'+T('ariaAddGlass')+'" onclick="setW('+(w+1)+')"><span>+</span></button><button class="gz dn" aria-label="'+T('ariaRemoveGlass')+'" onclick="setW('+Math.max(w-1,0)+')"><span>−</span></button></div>';
+ (hero?'':'<b class="gc">'+bn(w)+'/'+bn(GOAL)+'</b>')+'<button class="gz up" aria-label="'+T('ariaAddGlass')+'" onclick="setW('+(w+1)+')">'+(hero?'':'<span>+</span>')+'</button><button class="gz dn" aria-label="'+T('ariaRemoveGlass')+'" onclick="setW('+Math.max(w-1,0)+')">'+(hero?'':'<span>−</span>')+'</button></div>';
  gp=p;return h
 }
 var THEMES=[{bn:'সাদা',en:'White',bg:'#FFFFFF',pri:'#0D9F7F'},{bn:'হালকা টিল',en:'Light Teal',bg:'#E6F7F2',pri:'#0D9F7F'},{bn:'হালকা নীল',en:'Light Blue',bg:'#EAF2FF',pri:'#2F7BF0'},{bn:'হালকা গোলাপি',en:'Light Pink',bg:'#FFF0F5',pri:'#E75480'},{bn:'হালকা সবুজ',en:'Light Green',bg:'#EEF7E8',pri:'#5A9E2F'},{bn:'হালকা বেগুনি',en:'Light Purple',bg:'#F3EEFF',pri:'#7C5CFC'}];
@@ -434,10 +452,11 @@ function home(){
  var rtN=['med','water','sitz','food','ex'].filter(function(k){return rtVal(k)}).length;
  var h=new Date().getHours(),g=h<12?T('g_morning'):h<17?T('g_noon'):h<20?T('g_evening'):T('g_night');
  var msg=n===4?T('msgAll'):n>0?bn(n)+'/'+bn(4)+' '+T('tasksDone'):T('msgStart');
+ var wk='';for(var d7=6;d7>=0;d7--){var x7=new Date();x7.setDate(x7.getDate()-d7);var v7=S.water[dk(x7)]||0;wk+='<span class="wd'+(d7===0?' now':'')+'"><span class="wm"><i class="d '+(v7>=GOAL?'ok':(d7===0?'now':(v7>0?'part':'')))+'" style="height:'+(v7===0?3:Math.max(4,Math.round(Math.min(v7/GOAL,1)*18)))+'px"></i></span>'+bn(x7.getDate())+'</span>'}
  function tile(k,c,big,small,ok){return '<button class="tile in" style="--c:'+c+'" onclick="go(\''+k+'\')">'+(ok?'<span class="ck">✓</span>':'')+'<em>'+ic(k)+'</em><b>'+big+'</b><span class="s">'+small+'</span></button>'}
- return '<div class="top"><div><p class="s">'+T('appName')+'</p></div></div>'+
+ return '<div class="top"><div><p class="appnm">'+T('appName')+'</p></div></div>'+
  '<div class="seg">'+d.map(function(x,i){return '<i class="'+(x?'on':'')+'" style="--c:'+cl[i]+'"></i>'}).join('')+'</div><p class="s" style="margin:0">'+msg+'</p>'+
- '<div class="hero"><div class="hrow">'+glass(pc,w,'h')+'<div><div class="s">'+T('todayWater')+'</div><div class="big">'+(w>=GOAL?T('goalDone'):T('glassesLeft',{n:bn(GOAL-w)}))+'</div></div></div><button class="btn on-dark" onclick="quickW()">'+ic('plus').replace('width','width')+' '+T('oneGlass')+'</button></div>'+
+ '<div class="wcard" onclick="go(\'water\')"><div class="wc-t">'+T('todayWater')+'</div><div class="wc-big">'+bn(w*250)+'</div><div class="wc-goal">'+bn(goalMl())+' ml</div><div class="wc-row"><button class="wc-add" onclick="event.stopPropagation();quickW()">+ '+bn(250)+' ml</button><div class="wc-week">'+wk+'</div></div></div>'+
  '<div class="grid">'+tile('water','var(--water)',T('glassesN',{n:bn(w)}),T('tileWaterSub'),d[0])+tile('pain','var(--pain)',lastP===null?'—':bn(lastP)+'/'+bn(10),T('tilePainSub'),d[1])+tile('sitz','var(--bath)',T('timesN',{n:bn(ns)}),T('tab_sitz'),d[2])+tile('food','var(--food)',T('itemsN',{n:bn(nf)}),T('tileFoodSub'),d[3])+tile('routine','#12A37F',bn(rtN)+'/'+bn(5),T('routineT'),rtN===5)+tile('hist','#7C5CFC',T('histT'),T('open'),false)+'</div>'+
   '<div class="card"><div class="rh" style="--c:#5B6ABF"><em>'+ic('sleep')+'</em><div><b>'+T('sleepTrack')+'</b><span class="s">'+(S.sleepStart?T('sleepStarted')+tm(S.sleepStart):T('lastNight')+(S.sleep.length?durTxt(S.sleep[S.sleep.length-1].dur):T('noRecordYet')))+'</span></div><button class="btn sm" onclick="go(\'sleep\')">'+T('open')+'</button></div></div>'+
   moreCard()+'<div class="card"><h2>'+T('todayTips')+'</h2><ul class="tips list"><li>'+T('tip1')+'</li><li>'+T('tip2')+'</li><li>'+T('tip3')+'</li></ul>'+
@@ -451,9 +470,12 @@ function water(){
  var days='';for(var d=6;d>=0;d--){var x=new Date();x.setDate(x.getDate()-d);var v=S.water[dk(x)]||0;days+='<div'+(d===0?' class="today"':'')+'><i data-h="'+Math.max(Math.min(v/GOAL,1)*92,4)+'"'+(v>=GOAL?' class="done"':'')+'></i>'+bn(v)+(v>=GOAL?' ✓':'')+'</div>'}
  return '<h1>'+T('waterTitle')+'</h1><p class="s" style="margin:0 0 24px">'+T('waterSub',{n:bn(GOAL)})+'</p>'+
  '<div class="card whero"><h2>'+T('todayN',{n:bn(w)})+'</h2><div class="wrow">'+glass(Math.min(w/GOAL,1),w,'w')+'<div class="wside"><b class="wpct">'+bn(Math.round(Math.min(w/GOAL,1)*100))+'%</b><span class="s">'+(w>=GOAL?T('goalDone'):T('glassesLeft',{n:bn(GOAL-w)}))+'</span></div></div><p class="s" style="text-align:center;margin:0 0 24px">'+T('glassHint')+'</p><div class="step"><button class="rb alt" aria-label="'+T('ariaRemoveGlass')+'" onclick="setW('+Math.max(w-1,0)+')">'+ic('minus')+'</button><div class="sv"><b>'+bn(w)+'</b><span class="s">'+T('ofGlasses',{n:bn(GOAL)})+'</span></div><button class="rb" aria-label="'+T('ariaAddGlass')+'" onclick="setW('+(w+1)+')">'+ic('plus')+'</button></div><div class="wbar"><i style="width:'+Math.round(Math.min(w/GOAL,1)*100)+'%"></i></div><div class="cups">'+c+'</div></div>'+
- '<div class="card"><h2>'+T('last7')+'</h2><div class="bars w">'+days+'</div></div>'+waterStats()
+ '<div class="card"><h2>'+T('last7')+'</h2><div class="bars w">'+days+'</div></div>'+
+ '<div class="card"><h2>'+T('wgoalT')+'</h2><p class="s" style="margin:0 0 12px">'+T('wgoalSub')+'</p><div class="chips" style="margin:0">'+[1500,2000,2500,3000].map(function(m){return '<button class="ch'+(goalMl()===m?' on':'')+'" style="--c:var(--water)" onclick="setWgoal('+m+')">'+bn(m)+' ml</button>'}).join('')+'</div></div>'+waterStats()
 }
 function setW(n){var o=S.water[TODAY]||0;S.water[TODAY]=n;save();pop=n>o?n:-1;wd=n>o?1:n<o?-1:0;render();if(n===GOAL&&o<GOAL){confetti();toast(T('goalToast'))}}
+function goalMl(){return (S.x&&S.x.wgoalMl)||2000}
+function setWgoal(m){if(!S.x)S.x={};S.x.wgoalMl=m;GOAL=Math.max(1,Math.round(m/250));save();render();toast(bn(m)+' ml ✓')}
 var LL_BN=['ব্যথা নেই','খুব সামান্য','সামান্য','হালকা','হালকা','মাঝারি','মাঝারি','তীব্র','তীব্র','খুব তীব্র','অসহ্য'],LL_EN=['No pain','Very slight','Slight','Mild','Mild','Moderate','Moderate','Severe','Severe','Very severe','Unbearable'],FACE=["😊","🙂","🙂","😐","😐","😕","😟","😣","😣","😫","😭"];
 function curLL(){return S.lang==='en'?LL_EN:LL_BN}
 function lvc(i){return 'hsl('+(150-i*14)+' 62% 46%)'}
@@ -1209,6 +1231,8 @@ try{syncRem()}catch(e){}
 'use strict';
 Object.assign(STR.bn,{v12sub:'আপনার স্বাস্থ্যের যত্ন নিন, ভালো থাকুন।',v12score:'স্কোর'});
 Object.assign(STR.en,{v12sub:'Take care of your health, stay well.',v12score:'Score'});
+Object.assign(STR.bn,{mlLeft:'আর {n} ml বাকি',wgoalT:'দৈনিক পানির লক্ষ্য',wgoalSub:'প্রতিদিন কত ml পানি খাবেন বেছে নিন — এটা হোম পেজেও দেখা যাবে।'});
+Object.assign(STR.en,{mlLeft:'{n} ml left',wgoalT:'Daily water goal',wgoalSub:'Choose how much water to drink each day — it shows on the home page too.'});
 var prevRender=render;
 render=function(anim){
  prevRender(anim);
