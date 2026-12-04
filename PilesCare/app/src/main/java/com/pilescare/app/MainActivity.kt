@@ -13,6 +13,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +39,10 @@ class MainActivity : Activity() {
     // v20: ফাইল পিকারে পাঠানোর অপেক্ষমাণ ব্যাকআপ (নাম + JSON লেখা)
     private var pendingBakName: String? = null
     private var pendingBakContent: String? = null
+    // v46: অটো স্টেপ কাউন্টারের লিসেনার (TYPE_STEP_COUNTER)
+    private var stepListener: SensorEventListener? = null
+    // v48: পেজ লোড শেষ হলেই কেবল JS-এ লাইভ স্টেপ পাঠানো যায়
+    private var pageReady = false
 
     private companion object {
         // v20 SAF রিকোয়েস্ট কোড — 1 (POST_NOTIFICATIONS) ও 77/78 (ওয়েব পারমিশন) এর সঙ্গে মিল নেই
@@ -74,6 +82,57 @@ class MainActivity : Activity() {
 
     private fun openAppSettings() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+
+
+    // v46: স্টেপ সেন্সরের মোট মান (বুটের পর থেকে) থেকে আজকের ধাপ বের করা —
+    // অ্যাপ বন্ধ থাকলেও হার্ডওয়্যার কাউন্টার বাড়ে, তাই পরে খুললেই বাকি ধাপ যোগ হয়ে যায়
+    private fun stepPrefs() = getSharedPreferences("steps", Context.MODE_PRIVATE)
+
+    private fun stepTodayKey(): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+    private fun onStepValue(v: Float) {
+        try {
+            val p = stepPrefs()
+            val today = stepTodayKey()
+            var date = p.getString("date", "") ?: ""
+            var steps = p.getLong("today", 0L)
+            val last = p.getFloat("last", -1f)
+            if (date != today) { date = today; steps = 0L }
+            if (last >= 0f) {
+                val delta = if (v >= last) (v - last).toLong() else v.toLong() // রিবুট হলে কাউন্টার আবার ০ থেকে শুরু হয়
+                if (delta > 0) steps += delta
+            }
+            p.edit().putString("date", date).putFloat("last", v).putLong("today", steps).apply()
+            // v48: অ্যাপ খোলা থাকলে হোম/হাঁটার পেজে সংখ্যাটা লাইভ পাঠিয়ে দাও
+            if (pageReady && ::web.isInitialized) {
+                try { web.evaluateJavascript("window.onStepsNative&&window.onStepsNative($steps)", null) } catch (e: Exception) { }
+            }
+        } catch (e: Exception) { }
+    }
+
+    private fun startSteps() {
+        try {
+            val sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            val s = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) ?: return
+            if (stepListener == null) {
+                stepListener = object : SensorEventListener {
+                    override fun onSensorChanged(e: SensorEvent) {
+                        if (e.values.isNotEmpty()) onStepValue(e.values[0])
+                    }
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
+                }
+            }
+            sm.registerListener(stepListener, s, SensorManager.SENSOR_DELAY_NORMAL)
+        } catch (e: Exception) { }
+    }
+
+    private fun stopSteps() {
+        try {
+            val sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            stepListener?.let { sm.unregisterListener(it) }
+        } catch (e: Exception) { }
     }
 
     inner class Bridge {
@@ -296,6 +355,29 @@ class MainActivity : Activity() {
             }
         }
 
+        // v46: আজকের অটো ধাপ — JS হোম টাইল ও হাঁটার পেজে দেখায়
+        @JavascriptInterface
+        fun getSteps(): String {
+            val sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            val sensor = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
+            val perm = Build.VERSION.SDK_INT < 29 ||
+                checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+            val p = stepPrefs()
+            val today = if (p.getString("date", "") == stepTodayKey()) p.getLong("today", 0L) else 0L
+            return "{\"today\":$today,\"perm\":$perm,\"sensor\":$sensor}"
+        }
+
+        @JavascriptInterface
+        fun askStepsPermission() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 29 &&
+                    checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    try { requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 79) } catch (e: Exception) { }
+                }
+            }
+        }
+
         @JavascriptInterface
         fun testIn(sec: Int) {
             Reminders.scheduleAt(
@@ -317,7 +399,9 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.addJavascriptInterface(Bridge(), "Native")
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(v: WebView, url: String?) { pageReady = true }
+        }
         // v16: getUserMedia (QR স্ক্যানারের ক্যামেরা, ভয়েস নোটের মাইক) — রানটাইম অনুমতি চেয়ে তবেই grant
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
@@ -348,6 +432,21 @@ class MainActivity : Activity() {
             }
         }
         setContentView(web)
+        // v43: অ্যাপ খুললেই নোটিফিকেশনের অনুমতি চাও (আগে শুধু রিমাইন্ডার চালু করলে চাইত) —
+        // অনুমতি না থাকলে কোনো রিমাইন্ডার/অ্যালার্মই দেখা যায় না
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            try { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) } catch (e: Exception) { }
+        }
+        // v46: স্টেপ কাউন্টারের অনুমতি (Android 10+) — নোটিফিকেশনের অনুরোধ একই লঞ্চে হয়ে থাকলে এইবার বাদ
+        if (Build.VERSION.SDK_INT >= 29 &&
+            checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED &&
+            !(Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+        ) {
+            try { requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 79) } catch (e: Exception) { }
+        }
         if (savedInstanceState == null) {
             val tab = intent.getStringExtra("tab")
             web.loadUrl("file:///android_asset/index.html" + if (tab != null) "#$tab" else "")
@@ -356,11 +455,26 @@ class MainActivity : Activity() {
         }
     }
 
+    // v43: ফোনের ব্যাক বাটন — আগে সরাসরি অ্যাপ বন্ধ হয়ে যেত; এখন WebView-র ভিতরের
+    // পেজ-ইতিহাসে এক ধাপ পেছনে যায়, একদম শুরুর পেজে থাকলেই কেবল অ্যাপ বন্ধ হয়
+    override fun onBackPressed() {
+        if (!::web.isInitialized) { super.onBackPressed(); return }
+        web.evaluateJavascript("window.appBack?appBack():false") { r ->
+            if (r != "true") super.onBackPressed()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        startSteps()
         // সেটিংস থেকে ফিরলে অবস্থা আবার দেখাও এবং অ্যালার্ম নতুন করে সেট করো
         try { Reminders.scheduleAll(this) } catch (e: Exception) { }
         if (::web.isInitialized) web.evaluateJavascript("window.onResumeNative&&onResumeNative()", null)
+    }
+
+    override fun onPause() {
+        stopSteps()
+        super.onPause()
     }
 
     // v20: SAF ফাইল পিকারের ফলাফল — সেভ হলে অপেক্ষমাণ JSON লেখা হয়, লোড হলে ফাইল পড়ে WebView-তে যায়।
@@ -406,7 +520,9 @@ class MainActivity : Activity() {
             }
             return
         }
-        if (res.isNotEmpty() && res[0] != PackageManager.PERMISSION_GRANTED) openNotifSettings()
+        // v46: শুধু নোটিফিকেশন অনুমতি না পেলেই নোটিফিকেশন সেটিংস খোলো (স্টেপ অনুমতির জন্য নয়)
+        val ni = perms.indexOf(Manifest.permission.POST_NOTIFICATIONS)
+        if (ni >= 0 && ni < res.size && res[ni] != PackageManager.PERMISSION_GRANTED) openNotifSettings()
         web.evaluateJavascript("window.onResumeNative&&onResumeNative()", null)
     }
 
